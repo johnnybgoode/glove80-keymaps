@@ -1,13 +1,41 @@
-// NOTE: Use the many #define settings below to customize this keymap!
-#define OPERATING_SYSTEM 'L' // choose 'L'inux, 'M'acOS, or 'W'indows
-#define DIFFICULTY_LEVEL  0  // 0:custom, 1:easy -> 5:hard (see below)
+// BEGIN Custom settings
+#define OPERATING_SYSTEM 'M' // choose 'L'inux, 'M'acOS, or 'W'indows
+#define DIFFICULTY_LEVEL  0  // 0:sunaku (150ms), 1:easy -> 5:hard (see below)
 #define ENFORCE_BILATERAL    // cancels single-handed home row mod+tap
+#define ENABLE_MOUSE_KEYS    // requires HID_POINTING override to "y"
 //#define SPACE_FORGIVENESS  // allow lingering taps on the space bar
 //#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
 //#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
-//#define ENABLE_MOUSE_KEYS  // requires HID_POINTING override to "y"
-//#define NATURAL_SCROLLING  // supports "natural scrolling" in macOS
-// TIP: Add more setting overrides here instead of editing them below.
+
+#ifndef TAPPING_RESOLUTION
+#define TAPPING_RESOLUTION 150
+#endif
+
+// HOMEY_STREAK_DECAY how long you need to wait (ms) after typing before 
+// you can use home row mods again.
+#define HOMEY_STREAK_DECAY (TAPPING_RESOLUTION + 25)
+
+// HOMEY_REPEAT_DECAY defines how much time you have left (milliseconds)
+// after tapping a key to hold it again in order to make it auto-repeat.
+#define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 250) // 400
+#define INDEX_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 150) // 250
+#define THUMB_REPEAT_DECAY HOMEY_REPEAT_DECAY
+#define SPACE_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 100) // 300
+
+#define PINKY_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200
+#define PINKY_REPEAT_DECAY (TAPPING_RESOLUTION + 150) // 300
+#define PINKY_STREAK_DECAY (TAPPING_RESOLUTION - 50)  // 100
+
+#define THUMB_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200, default
+#define TD_HOLDING_TIME    (THUMB_HOLDING_TIME + 150)
+
+#define PINKY_FINGER_MOD LSFT
+#define RING1_FINGER_MOD LALT
+#define RING2_FINGER_MOD RALT
+#define MIDDY_FINGER_MOD LGUI
+#define INDEX_FINGER_MOD LCTL
+
+// END Custom Settings
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -54,8 +82,8 @@
 #ifndef OPERATING_SYSTEM
 <%
   OPERATING_SYSTEMS = {
-    linux:   "'L'",
     macos:   "'M'",
+    linux:   "'L'",
     windows: "'W'"
   }.each_with_index do |(os, char), index|
 %>
@@ -946,6 +974,21 @@ behaviors {
     end
   %>
 
+  // Tap dances
+  td_lsft_capsw: tap_dance_l_shift_caps_word {
+    compatible = "zmk,behavior-tap-dance";
+    #binding-cells = <0>;
+    tapping-term-ms = <TD_HOLDING_TIME>;
+    bindings = <&sticky_key_oneshot LSFT>, <&caps_word>;
+  };
+
+  td_rsft_capsw: tap_dance_r_shift_caps_word {
+    compatible = "zmk,behavior-tap-dance";
+    #binding-cells = <0>;
+    tapping-term-ms = <TD_HOLDING_TIME>;
+    bindings = <&sticky_key_oneshot RSFT>, <&caps_word>;
+  };
+
   //
   // Thumb cluster hold-tap keys for Miryoku layers
   //
@@ -1318,7 +1361,7 @@ macros {
     tap-ms = <SELECT_WORD_DELAY>;
     bindings = <&kp LS(UP) &kp LS(_HOME)>;
   )
-}
+};
 
 //////////////////////////////////////////////////////////////////////////
 //
