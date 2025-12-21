@@ -25,6 +25,13 @@
   end
 %>
 
+<%
+  emit_at_root_level = lambda do |&block|
+    # HACK: this is an SQL injection style attempt to temporarily escape
+    # to the root level of the DTSI to alias things under new shortnames
+    %>/*HACK*/};<% block.() %><%= "\n" %>/*HACK*//{<%
+  end
+%>
 //
 // OPERATING_SYSTEM defines which operating system you intend to use
 // with this keymap, because shortcuts vary across operating systems.
