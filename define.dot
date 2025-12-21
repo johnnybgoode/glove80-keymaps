@@ -3,7 +3,9 @@ digraph settings {
 
   subgraph defaults {
 
-    OPERATING_SYSTEM -> "'L'"
+    TAPPING_RESOLUTION -> NUMBER_150
+
+    OPERATING_SYSTEM -> "'M'"
 
     COMBO_FIRING_DECAY -> NUMBER_50
 
@@ -463,50 +465,6 @@ digraph settings {
 
     SELECT_WORD_DELAY -> NUMBER_1
 
-    UNICODE_TAP_DELAY -> NUMBER_1
-
-    UNICODE_SEQ_DELAY -> NUMBER_10
-
-    COMPOSE_KEY_LINUX -> RALT
-
-    _N0 -> N0
-
-    _N1 -> N1
-
-    _N2 -> N2
-
-    _N3 -> N3
-
-    _N4 -> N4
-
-    _N5 -> N5
-
-    _N6 -> N6
-
-    _N7 -> N7
-
-    _N8 -> N8
-
-    _N9 -> N9
-
-    _NA -> A
-
-    _NB -> B
-
-    _NC -> C
-
-    _ND -> D
-
-    _NE -> E
-
-    _NF -> F
-
-    EMOJI_GENDER_SIGN_PRESET -> "'N'"
-
-    EMOJI_SKIN_TONE_PRESET -> "'N'"
-
-    EMOJI_HAIR_STYLE_PRESET -> "'N'"
-
     MOUSE_MOTION_DELAY -> NUMBER_0
 
     MOUSE_MOTION_ACCELERATION_EXPONENT -> NUMBER_1
@@ -544,7 +502,7 @@ digraph settings {
     graph [rank=same]
 
     
-      "'L'" [label="'L'", style=filled, fillcolor=cyan, shape=signature]
+      "'M'" [label="'M'", style=filled, fillcolor=cyan, shape=signature]
     
       "\"tap-preferred\"" [label="\"tap-preferred\"", style=filled, fillcolor=cyan, shape=signature]
     
@@ -556,25 +514,23 @@ digraph settings {
     
       "+50" [label="+50", style=filled, fillcolor=cyan, shape=signature]
     
-      "'N'" [label="'N'", style=filled, fillcolor=cyan, shape=signature]
-    
 
     
-      NUMBER_50 [label="50", style=filled, fillcolor=yellow, shape=signature]
-    
       NUMBER_150 [label="150", style=filled, fillcolor=yellow, shape=signature]
+    
+      NUMBER_50 [label="50", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_500 [label="500", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_1 [label="1", style=filled, fillcolor=yellow, shape=signature]
-    
-      NUMBER_10 [label="10", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_0 [label="0", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_300 [label="300", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_600 [label="600", style=filled, fillcolor=yellow, shape=signature]
+    
+      NUMBER_10 [label="10", style=filled, fillcolor=yellow, shape=signature]
     
 
     
