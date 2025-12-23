@@ -177,44 +177,44 @@
 %>
 #if defined(<%= layer_constant %>) && <%= layer_constant %> == 0
 <%
-    layer_keys.each_with_index do |key, index|
-      behavior = key["value"]
-      params = key.dig("params", 0, "value")
+  layer_keys.each_with_index do |key, index|
+    behavior = key["value"]
+    params = key.dig("params", 0, "value")
 
-      tap = 0 # &kp 0 is functionally equivalent to &none
-      lay = nil
-      case behavior
-      when "&kp"
-        tap = resolve_nested_keystrokes(key)
+    tap = 0 # &kp 0 is functionally equivalent to &none
+    lay = nil
+    case behavior
+    when "&kp"
+      tap = resolve_nested_keystrokes(key)
 
-      when "Custom"
-        case params.lstrip.sub(/^&/, '').rstrip
-        when /(?:Left|Right)\w+\s*\(\s*(\w+)/
-          tap = $1
-        when /engram_(\w+)/
-          tap = $1
-        when /parang_left/
-          tap = "LPAR"
-        when /parang_right/
-          tap = "RPAR"
-        when /\s+(LAYER_\w+)\s*/
-          lay = $1
-          tap = $' unless $'.empty?
-        when /([A-Z0-9_]+)(\s+0)*$/
-          tap = $1
-        end
+    when "Custom"
+      case params.lstrip.sub(/^&/, '').rstrip
+      when /(?:Left|Right)\w+\s*\(\s*(\w+)/
+        tap = $1
+      when /engram_(\w+)/
+        tap = $1
+      when /parang_left/
+        tap = "LPAR"
+      when /parang_right/
+        tap = "RPAR"
+      when /\s+(LAYER_\w+)\s*/
+        lay = $1
+        tap = $' unless $'.empty?
+      when /([A-Z0-9_]+)(\s+0)*$/
+        tap = $1
       end
+    end
 
-      coords = KEY_BY_POS[index]
+    coords = KEY_BY_POS[index]
 %>
   #define KEY_<%= coords %> <%= tap %>
 <%
-      if lay
+    if lay
 %>
   #define LAY_<%= coords %> <%= lay %>
 <%
-      end
     end
+  end
 %>
 #endif
 <%
@@ -780,9 +780,9 @@ behaviors {
        34 35 36 37 38 39                               \
        46 47 48 49 50 51                               \
        64 65 66 67 68                                  \
-                      69 52                            \
-                       70 53                           \
-                        71 54
+                      69 52       57 74                \
+                       70 53     56 73                 \
+                        71 54   55 72
   #define                                              \
                                        RIGHT_HAND_KEYS \
                                          5  6  7  8  9 \
@@ -791,9 +791,9 @@ behaviors {
                                      40 41 42 43 44 45 \
                                      58 59 60 61 62 63 \
                                         75 76 77 78 79 \
-                                  57 74                \
-                                 56 73                 \
-                                55 72
+                      69 52       57 74                \
+                       70 53     56 73                 \
+                        71 54   55 72
 
   #define LEFT_PINKY_KEY  KEY_LH_C5R4
   #define LEFT_RINGY_KEY  KEY_LH_C4R4
@@ -957,20 +957,8 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define <%= target_CamelCase %>(key, layer_index) <%= target_CamelCase %>_unroll(layer_index) (key)
-  #define <%= target_CamelCase %>_unroll(layer_index) <%= target_CamelCase %>_concat(<%= target_CamelCase %>_layer, layer_index)
-  #define <%= target_CamelCase %>_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define <%= target %>_layer0_variant <%= target %>_bilateral
-  #else
-    #define <%= target %>_layer0_variant <%= target %>
-  #endif
+  #define <%= target_CamelCase %>(key) <%= target %>_bilateral <%= constant %>_MOD key
   <%
-        ALPHA_LAYERS.each_with_index do |(layer_name, _layer_keys), layer_index|
-  %>
-  #define <%= target_CamelCase %>_layer<%= layer_index %>(key) <%= target %><%= "_layer0_variant" if layer_index.zero? %> <%= constant %>_MOD key
-  <%
-        end
       end
     end
 
