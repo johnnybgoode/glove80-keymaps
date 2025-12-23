@@ -15,6 +15,7 @@ docker images -q "$IMAGE" | grep -q . ||
 
 # run rake(1) inside the image
 docker run --rm \
+  --env "HOME=/home" \
   -u $(id -u):$(id -g) \
   -v "$PWD:/opt" \
   -it "$IMAGE" \

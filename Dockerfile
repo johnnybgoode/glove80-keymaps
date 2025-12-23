@@ -2,9 +2,9 @@ FROM debian:bookworm-slim
 RUN apt-get update
 
 # for Unicode in YAML files
-ENV LANG en_US.UTF-8
+ENV LANG=en_US.UTF-8
 # for Fontconfig
-ENV HOME /home
+ENV HOME=/home
 RUN apt-get install -y locales \
  && sed -i "s/^# $LANG/$LANG/" /etc/locale.gen \
  && locale-gen
