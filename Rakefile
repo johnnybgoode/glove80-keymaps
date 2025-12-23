@@ -2,7 +2,7 @@ require 'rake/clean'
 require 'json'
 require 'erb'
 
-task :default => [:dtsi, :dot, :pdf]
+task :default => [:dtsi, :keymap, :dot, :pdf]
 
 #-----------------------------------------------------------------------------
 # ZMK configuration snippet (DTSI)
@@ -54,6 +54,19 @@ rule '.dtsi.min' => '.dtsi' do |t|
   File.write(t.name, minified)
 end
 
+file 'glove80.keymap' => FileList['glove80.keymap.head', 'keymap.dtsi.min', 'glove80.keymap.foot'] do |t|
+  sh "cat #{t.prerequisites.join(' ')} > #{t.name}"
+end
+CLOBBER.include 'glove80.keymap'
+task :keymap => ['glove80.keymap']
+
+task :json => ['keymap.dtsi.min', 'keymap.json'] do |t|
+  keymap = JSON.load_file("keymap.json")
+  custom = File.read('keymap.dtsi.min')
+  keymap["custom_defined_behaviors"] = custom
+  File.write('keymap.json', JSON.pretty_generate(keymap))
+end
+
 #-----------------------------------------------------------------------------
 # Graphviz DOT for diagrams
 #-----------------------------------------------------------------------------
@@ -94,7 +107,6 @@ layers_pdf = 'README/all-layer-diagrams.pdf'
 task :pdf => layers_pdf
 
 layers_pdf_sequence = %w[
-  base-layer-diagram
   base-layer-diagram-ColemakDH
 
   cursor-layer-diagram
@@ -115,6 +127,7 @@ layers_pdf_sequence = %w[
   lower-layer-diagram
   magic-layer-diagram
   factory-layer-diagram
+  base-layer-diagram
 ]
 
 layer_pngs = Dir["README/{#{layers_pdf_sequence.join(",")}}.png"]
