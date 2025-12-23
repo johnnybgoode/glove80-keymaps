@@ -1,48 +1,18 @@
-// BEGIN Custom settings
-#define OPERATING_SYSTEM 'M' // choose 'L'inux, 'M'acOS, or 'W'indows
-#define DIFFICULTY_LEVEL  0  // 0:sunaku (150ms), 1:easy -> 5:hard (see below)
-#define ENFORCE_BILATERAL    // cancels single-handed home row mod+tap
-#define ENABLE_MOUSE_KEYS    // requires HID_POINTING override to "y"
-//#define SPACE_FORGIVENESS  // allow lingering taps on the space bar
-//#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
-//#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
-
-#ifndef TAPPING_RESOLUTION
-#define TAPPING_RESOLUTION 150
-#endif
-
-// HOMEY_STREAK_DECAY how long you need to wait (ms) after typing before 
-// you can use home row mods again.
-#define HOMEY_STREAK_DECAY (TAPPING_RESOLUTION + 25)
-
-// HOMEY_REPEAT_DECAY defines how much time you have left (milliseconds)
-// after tapping a key to hold it again in order to make it auto-repeat.
-#define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 250) // 400
-#define INDEX_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 150) // 250
-#define THUMB_REPEAT_DECAY HOMEY_REPEAT_DECAY
-#define SPACE_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 100) // 300
-
-#define PINKY_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200
-#define PINKY_REPEAT_DECAY (TAPPING_RESOLUTION + 150) // 300
-#define PINKY_STREAK_DECAY (TAPPING_RESOLUTION - 50)  // 100
-
-#define THUMB_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200, default
-#define TD_HOLDING_TIME    (THUMB_HOLDING_TIME + 150)
-
-#define PINKY_FINGER_MOD LSFT
-#define RING1_FINGER_MOD LALT
-#define RING2_FINGER_MOD RALT
-#define MIDDY_FINGER_MOD LGUI
-#define INDEX_FINGER_MOD LCTL
-
-// END Custom Settings
-
 //////////////////////////////////////////////////////////////////////////////
 //
 // Sunaku's Keymap v42-rc7 -- "Glorious Engrammer"
 // - https://github.com/sunaku/glove80-keymaps
 //
 //////////////////////////////////////////////////////////////////////////////
+
+<%
+  emit_setting = lambda do |name, value|
+%>
+  #define <%= name %> <%= value %>
+<%
+  end
+%>
+
 <%
   emit_setting_ifndef = lambda do |name, value|
 %>
@@ -60,24 +30,69 @@
     %>/*HACK*/};<% block.() %><%= "\n" %>/*HACK*//{<%
   end
 %>
+
+<%
+  resolve_tap_timing = lambda do |milliseconds|
+    delta = milliseconds - TAPPING_RESOLUTION
+    if delta == 0
+      "TAPPING_RESOLUTION"
+    else
+      "(TAPPING_RESOLUTION #{delta > 0 ? "+ #{delta}" : "- #{-delta}"})"
+    end
+  end
+%>
+
+#define OPERATING_SYSTEM 'M' // choose 'L'inux, 'M'acOS, or 'W'indows
+#define DIFFICULTY_LEVEL  0  // 0:sunaku (150ms), 1:easy -> 5:hard (see below)
+#define ENFORCE_BILATERAL    // cancels single-handed home row mod+tap
+#define ENABLE_MOUSE_KEYS    // requires HID_POINTING override to "y"
+//#define SPACE_FORGIVENESS  // allow lingering taps on the space bar
+//#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
+//#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
+
+<%
+  TAPPING_RESOLUTION = 175
+  emit_setting.(:TAPPING_RESOLUTION, TAPPING_RESOLUTION)
+
+  INDEX_HOLDING_TIME = TAPPING_RESOLUTION + 40 # 215ms
+  MIDDY_HOLDING_TIME = INDEX_HOLDING_TIME + 20 # 235ms
+  RINGY_HOLDING_TIME = MIDDY_HOLDING_TIME + 20 # 255ms
+  PINKY_HOLDING_TIME = TAPPING_RESOLUTION + 25 # 200ms
+
+  PINKY_REPEAT_DECAY = TAPPING_RESOLUTION + 150 # +25ms over default
+  PINKY_STREAK_DECAY = TAPPING_RESOLUTION - 50  # -25ms from default
+  emit_setting.(:PINKY_HOLDING_TIME, resolve_tap_timing.(PINKY_HOLDING_TIME))
+  emit_setting.(:PINKY_REPEAT_DECAY, resolve_tap_timing.(PINKY_REPEAT_DECAY))
+  emit_setting.(:PINKY_STREAK_DECAY, resolve_tap_timing.(PINKY_STREAK_DECAY))
+
+  RIGHT_MIDDY_HOLDING_TIME = TAPPING_RESOLUTION + 125 # comp for bad switch?
+  emit_setting.(:RIGHT_MIDDY_HOLDING_TIME, resolve_tap_timing.(RIGHT_MIDDY_HOLDING_TIME))
+
+  emit_setting.(:THUMB_HOLDING_TIME, resolve_tap_timing.(175)) # - 25ms vs default
+  emit_setting.(:SPACE_HOLDING_TIME, resolve_tap_timing.(250)) # + 50ms vs default
+
+  # Tap dance
+  emit_setting.(:DANCE_HOLDING_TIME, resolve_tap_timing.(300))
+
+  emit_setting.(:HOMEY_REPEAT_DECAY, resolve_tap_timing.(300)) # default
+  emit_setting.(:INDEX_REPEAT_DECAY, resolve_tap_timing.(200)) # -100ms vs default
+  emit_setting.(:THUMB_REPEAT_DECAY, resolve_tap_timing.(300)) # default
+  emit_setting.(:SPACE_REPEAT_DECAY, resolve_tap_timing.(200)) # +50ms vs default 
+  emit_setting.(:HOMEY_STREAK_DECAY, resolve_tap_timing.(175)) # +25ms vs default
+
+  emit_setting.(:PINKY_FINGER_MOD,   'LSFT')
+  emit_setting.(:LEFT_RINGY_MOD,     'LALT')
+  emit_setting.(:RIGHT_RINGY_MOD,    'RALT')
+  emit_setting.(:MIDDY_FINGER_MOD,   'LGUI')
+  emit_setting.(:INDEX_FINGER_MOD,   'LCTL')
+%>
+
 //
 // OPERATING_SYSTEM defines which operating system you intend to use
 // with this keymap, because shortcuts vary across operating systems.
 //
 // - https://zmk.dev/docs/codes
 // - https://en.wikipedia.org/wiki/Table_of_keyboard_shortcuts
-//
-// This setting also affects the UNICODE() function defined below, as
-// each OS has different shortcuts for typing Unicode hex characters.
-//
-// NOTE: You may need to enable Unicode hexadecimal input in your OS:
-// - (macOS) https://uknowit.uwgb.edu/page.php?id=22623
-//     and   https://github.com/ldanet/unicode-hex-input-fix
-// - (Linux) https://help.ubuntu.com/stable/ubuntu-help/tips-specialchars.html.en#ctrlshiftu
-// - (Windows) https://github.com/samhocevar/wincompose
-//
-// Specifically, Windows users should be running the WinCompose tool,
-// which lets you type Unicode characters via hexadecimal codepoints.
 //
 #ifndef OPERATING_SYSTEM
 <%
@@ -978,14 +993,14 @@ behaviors {
   td_lsft_capsw: tap_dance_l_shift_caps_word {
     compatible = "zmk,behavior-tap-dance";
     #binding-cells = <0>;
-    tapping-term-ms = <TD_HOLDING_TIME>;
+    tapping-term-ms = <DANCE_HOLDING_TIME>;
     bindings = <&sticky_key_oneshot LSFT>, <&caps_word>;
   };
 
   td_rsft_capsw: tap_dance_r_shift_caps_word {
     compatible = "zmk,behavior-tap-dance";
     #binding-cells = <0>;
-    tapping-term-ms = <TD_HOLDING_TIME>;
+    tapping-term-ms = <DANCE_HOLDING_TIME>;
     bindings = <&sticky_key_oneshot RSFT>, <&caps_word>;
   };
 
