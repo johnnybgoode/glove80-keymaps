@@ -1,0 +1,16 @@
+#!/usr/bin/env zsh
+
+DRY_RUN=$([ "$1" = "-n" ] && echo true || echo false)
+IMAGES=$(docker images --format table | awk "/${PWD##*/}/"'{ print $1":"$2 }')
+
+if [ -z "$IMAGES" ]; then
+  echo "No images to remove"
+  exit 0
+fi
+
+if [ "$DRY_RUN" = true ]; then
+  echo "./rmi Would remove:"
+  echo ${IMAGES[@]}
+else
+  echo ${IMAGES[@]} | xargs docker rmi
+fi
