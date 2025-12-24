@@ -63,18 +63,18 @@
 /* Automatically generated layer name defines */
 #define LAYER_ColemakDH 0
 #define LAYER_Typing 1
-#define LAYER_Cursor 2
-#define LAYER_Number 3
-#define LAYER_Function 4
-#define LAYER_Symbol 5
-#define LAYER_LeftPinky 6
-#define LAYER_LeftRingy 7
-#define LAYER_LeftMiddy 8
-#define LAYER_LeftIndex 9
-#define LAYER_RightPinky 10
-#define LAYER_RightRingy 11
-#define LAYER_RightMiddy 12
-#define LAYER_RightIndex 13
+#define LAYER_LeftPinky 2
+#define LAYER_LeftRingy 3
+#define LAYER_LeftMiddy 4
+#define LAYER_LeftIndex 5
+#define LAYER_RightPinky 6
+#define LAYER_RightRingy 7
+#define LAYER_RightMiddy 8
+#define LAYER_RightIndex 9
+#define LAYER_Cursor 10
+#define LAYER_Number 11
+#define LAYER_Function 12
+#define LAYER_Symbol 13
 #define LAYER_Mouse 14
 #define LAYER_MouseFine 15
 #define LAYER_MouseSlow 16
@@ -83,6 +83,7 @@
 #define LAYER_Factory 19
 #define LAYER_Lower 20
 #define LAYER_Magic 21
+
 
 /* To deal with the situation where there is no Lower layer, to keep &lower happy */
 #ifndef LAYER_Lower
