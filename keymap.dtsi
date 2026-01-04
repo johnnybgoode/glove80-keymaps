@@ -1,4 +1,14 @@
-// BEGIN Custom settings
+//////////////////////////////////////////////////////////////////////////////
+//
+// Sunaku's Keymap v42-rc7 -- "Glorious Engrammer"
+// - https://github.com/sunaku/glove80-keymaps
+//
+//////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
 #define OPERATING_SYSTEM 'M' // choose 'L'inux, 'M'acOS, or 'W'indows
 #define DIFFICULTY_LEVEL  0  // 0:sunaku (150ms), 1:easy -> 5:hard (see below)
 #define ENFORCE_BILATERAL    // cancels single-handed home row mod+tap
@@ -7,42 +17,24 @@
 //#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
 //#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
 
-#ifndef TAPPING_RESOLUTION
-#define TAPPING_RESOLUTION 150
-#endif
-
-// HOMEY_STREAK_DECAY how long you need to wait (ms) after typing before
-// you can use home row mods again.
-#define HOMEY_STREAK_DECAY (TAPPING_RESOLUTION + 25)
-
-// HOMEY_REPEAT_DECAY defines how much time you have left (milliseconds)
-// after tapping a key to hold it again in order to make it auto-repeat.
-#define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 250) // 400
-#define INDEX_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 150) // 250
-#define THUMB_REPEAT_DECAY HOMEY_REPEAT_DECAY
-#define SPACE_REPEAT_DECAY (HOMEY_REPEAT_DECAY - 100) // 300
-
-#define PINKY_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200
-#define PINKY_REPEAT_DECAY (TAPPING_RESOLUTION + 150) // 300
-#define PINKY_STREAK_DECAY (TAPPING_RESOLUTION - 50)  // 100
-
-#define THUMB_HOLDING_TIME (TAPPING_RESOLUTION + 50)  // 200, default
-#define TD_HOLDING_TIME    (THUMB_HOLDING_TIME + 150)
-
-#define PINKY_FINGER_MOD LSFT
-#define RING1_FINGER_MOD LALT
-#define RING2_FINGER_MOD RALT
-#define MIDDY_FINGER_MOD LGUI
-#define INDEX_FINGER_MOD LCTL
-
-// END Custom Settings
-
-//////////////////////////////////////////////////////////////////////////////
-//
-// Sunaku's Keymap v42-rc7 -- "Glorious Engrammer"
-// - https://github.com/sunaku/glove80-keymaps
-//
-//////////////////////////////////////////////////////////////////////////////
+  #define TAPPING_RESOLUTION 175
+  #define PINKY_HOLDING_TIME (TAPPING_RESOLUTION + 25)
+  #define PINKY_REPEAT_DECAY (TAPPING_RESOLUTION + 150)
+  #define PINKY_STREAK_DECAY (TAPPING_RESOLUTION - 50)
+  #define RIGHT_MIDDY_HOLDING_TIME (TAPPING_RESOLUTION + 125)
+  #define THUMB_HOLDING_TIME TAPPING_RESOLUTION
+  #define SPACE_HOLDING_TIME (TAPPING_RESOLUTION + 75)
+  #define DANCE_HOLDING_TIME (TAPPING_RESOLUTION + 125)
+  #define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 125)
+  #define INDEX_REPEAT_DECAY (TAPPING_RESOLUTION + 25)
+  #define THUMB_REPEAT_DECAY (TAPPING_RESOLUTION + 125)
+  #define SPACE_REPEAT_DECAY (TAPPING_RESOLUTION + 25)
+  #define HOMEY_STREAK_DECAY TAPPING_RESOLUTION
+  #define PINKY_FINGER_MOD LSFT
+  #define LEFT_RINGY_MOD LALT
+  #define RIGHT_RINGY_MOD RALT
+  #define MIDDY_FINGER_MOD LGUI
+  #define INDEX_FINGER_MOD LCTL
 
 //
 // OPERATING_SYSTEM defines which operating system you intend to use
@@ -50,18 +42,6 @@
 //
 // - https://zmk.dev/docs/codes
 // - https://en.wikipedia.org/wiki/Table_of_keyboard_shortcuts
-//
-// This setting also affects the UNICODE() function defined below, as
-// each OS has different shortcuts for typing Unicode hex characters.
-//
-// NOTE: You may need to enable Unicode hexadecimal input in your OS:
-// - (macOS) https://uknowit.uwgb.edu/page.php?id=22623
-//     and   https://github.com/ldanet/unicode-hex-input-fix
-// - (Linux) https://help.ubuntu.com/stable/ubuntu-help/tips-specialchars.html.en#ctrlshiftu
-// - (Windows) https://github.com/samhocevar/wincompose
-//
-// Specifically, Windows users should be running the WinCompose tool,
-// which lets you type Unicode characters via hexadecimal codepoints.
 //
 #ifndef OPERATING_SYSTEM
   #define OPERATING_SYSTEM 'M' // macos
@@ -401,42 +381,6 @@ behaviors {
   //////////////////////////////////////////////////////////////////////////
 
   //
-  // DIFFICULTY_LEVEL specifies your level of expertise with this keymap.
-  // It's meant to help newcomers gradually work their way up to mastery.
-  //
-  // #define DIFFICULTY_LEVEL 1 // novice (500ms)
-  // #define DIFFICULTY_LEVEL 2 // slower (400ms)
-  // #define DIFFICULTY_LEVEL 3 // normal (300ms)
-  // #define DIFFICULTY_LEVEL 4 // faster (200ms)
-  // #define DIFFICULTY_LEVEL 5 // expert (100ms)
-  //
-  // You can disable this setting by omitting it or assigning a `0` zero,
-  // in which case it will default to my personal set of time thresholds.
-  //
-  // #define DIFFICULTY_LEVEL 0 // sunaku (150ms)
-  //
-  // No matter what difficulty level you choose, you can always override
-  // any settings in this keymap at the beginning of this configuration.
-  //
-  #ifdef DIFFICULTY_LEVEL
-    #if DIFFICULTY_LEVEL > 0 && DIFFICULTY_LEVEL < 6
-      #ifndef TAPPING_RESOLUTION
-        #define TAPPING_RESOLUTION ((6 - DIFFICULTY_LEVEL) * 100)
-      #endif
-    #endif
-  #endif
-
-  //
-  // TAPPING_RESOLUTION specifies the maximum speed at which the keyboard
-  // confuses your taps as being holds when you type on home row mod keys.
-  // When you lower this value, the same confusion should still occur; but
-  // when you raise this value, you should be able to type normally again.
-  //
-  #ifndef TAPPING_RESOLUTION
-  #define TAPPING_RESOLUTION 150
-  #endif
-
-  //
   // ENFORCE_BILATERAL cancels out single-handed home row mods activation by
   // releasing any currently pressed mods and replacing them with plain taps.
   //
@@ -508,32 +452,6 @@ behaviors {
   //#define SPACE_FORGIVENESS
 
   //
-  // The *_FINGER_MOD specify which modifiers are used by home row mod keys.
-  // Here, we use Miryoku's "GACS" (Win, Alt, Ctrl, Shift) order by default,
-  // unless OPERATING_SYSTEM is macOS, in which case Win & Ctrl are swapped,
-  // unless MACOS_USE_GACS is also defined to suppress that Win & Ctrl swap.
-  //
-  #ifndef PINKY_FINGER_MOD
-    #if OPERATING_SYSTEM == 'M' && !defined(MACOS_USE_GACS)
-      #define PINKY_FINGER_MOD LCTL
-    #else
-      #define PINKY_FINGER_MOD LGUI
-    #endif
-  #endif
-  #ifndef RINGY_FINGER_MOD
-  #define RINGY_FINGER_MOD LALT
-  #endif
-  #ifndef MIDDY_FINGER_MOD
-    #if OPERATING_SYSTEM == 'M' && !defined(MACOS_USE_GACS)
-      #define MIDDY_FINGER_MOD LGUI
-    #else
-      #define MIDDY_FINGER_MOD LCTL
-    #endif
-  #endif
-  #ifndef INDEX_FINGER_MOD
-  #define INDEX_FINGER_MOD LSFT
-  #endif
-  //
   // The following settings let you configure mods individually, per finger:
   //
   #ifndef LEFT_PINKY_MOD
@@ -576,19 +494,7 @@ behaviors {
   // (i.e. "register" them) for mod-click mouse usage (e.g. Ctrl-Click).
   //
   #ifndef HOMEY_HOLDING_TIME
-  #define HOMEY_HOLDING_TIME (TAPPING_RESOLUTION + 90)
-  #endif
-  #ifndef INDEX_HOLDING_TIME
-  #define INDEX_HOLDING_TIME (TAPPING_RESOLUTION + 40)
-  #endif
-  #ifndef MIDDY_HOLDING_TIME
-  #define MIDDY_HOLDING_TIME (TAPPING_RESOLUTION + 60)
-  #endif
-  #ifndef RINGY_HOLDING_TIME
-  #define RINGY_HOLDING_TIME (TAPPING_RESOLUTION + 80)
-  #endif
-  #ifndef PINKY_HOLDING_TIME
-  #define PINKY_HOLDING_TIME (TAPPING_RESOLUTION + 120)
+  #define HOMEY_HOLDING_TIME (TAPPING_RESOLUTION + 65)
   #endif
 
   //
@@ -597,7 +503,7 @@ behaviors {
   // unintended activation of home row mods when you're actively typing.
   //
   #ifndef HOMEY_STREAK_DECAY
-  #define HOMEY_STREAK_DECAY TAPPING_RESOLUTION
+  #define HOMEY_STREAK_DECAY (TAPPING_RESOLUTION - 25)
   #endif
 
   //
@@ -605,7 +511,7 @@ behaviors {
   // after tapping a key to hold it again in order to make it auto-repeat.
   //
   #ifndef HOMEY_REPEAT_DECAY
-  #define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 150)
+  #define HOMEY_REPEAT_DECAY (TAPPING_RESOLUTION + 125)
   #endif // "tap then hold" for key auto-repeat
 
   //
@@ -623,7 +529,7 @@ behaviors {
   // This is specifically for secondary keypresses in multi-mod chords.
   //
   #ifndef CHORD_HOLDING_TIME
-  #define CHORD_HOLDING_TIME TAPPING_RESOLUTION
+  #define CHORD_HOLDING_TIME (TAPPING_RESOLUTION - 25)
   #endif
 
   //
@@ -663,7 +569,7 @@ behaviors {
   // unintended activation of home row mods when you're actively typing.
   //
   #ifndef INDEX_STREAK_DECAY
-  #define INDEX_STREAK_DECAY TAPPING_RESOLUTION
+  #define INDEX_STREAK_DECAY (TAPPING_RESOLUTION - 25)
   #endif
 
   //
@@ -671,7 +577,7 @@ behaviors {
   // after tapping a key to hold it again in order to make it auto-repeat.
   //
   #ifndef INDEX_REPEAT_DECAY
-  #define INDEX_REPEAT_DECAY (TAPPING_RESOLUTION + 150)
+  #define INDEX_REPEAT_DECAY (TAPPING_RESOLUTION + 125)
   #endif // "tap then hold" for key auto-repeat
 
   //
@@ -691,7 +597,7 @@ behaviors {
   // a thumb key to activate a layer.  Shorter holds are treated as taps.
   //
   #ifndef THUMB_HOLDING_TIME
-  #define THUMB_HOLDING_TIME (TAPPING_RESOLUTION + 50)
+  #define THUMB_HOLDING_TIME (TAPPING_RESOLUTION + 25)
   #endif
 
   //
@@ -699,7 +605,7 @@ behaviors {
   // after tapping a key to hold it again in order to make it auto-repeat.
   //
   #ifndef THUMB_REPEAT_DECAY
-  #define THUMB_REPEAT_DECAY (TAPPING_RESOLUTION + 150)
+  #define THUMB_REPEAT_DECAY (TAPPING_RESOLUTION + 125)
   #endif // "tap then hold" for key auto-repeat
 
   //
@@ -723,7 +629,7 @@ behaviors {
   // after tapping a key to hold it again in order to make it auto-repeat.
   //
   #ifndef SPACE_REPEAT_DECAY
-  #define SPACE_REPEAT_DECAY TAPPING_RESOLUTION
+  #define SPACE_REPEAT_DECAY (TAPPING_RESOLUTION - 25)
   #endif
 
   //
@@ -753,9 +659,9 @@ behaviors {
        34 35 36 37 38 39                               \
        46 47 48 49 50 51                               \
        64 65 66 67 68                                  \
-                      69 52                            \
-                       70 53                           \
-                        71 54
+                      69 52       57 74                \
+                       70 53     56 73                 \
+                        71 54   55 72
   #define                                              \
                                        RIGHT_HAND_KEYS \
                                          5  6  7  8  9 \
@@ -764,9 +670,9 @@ behaviors {
                                      40 41 42 43 44 45 \
                                      58 59 60 61 62 63 \
                                         75 76 77 78 79 \
-                                  57 74                \
-                                 56 73                 \
-                                55 72
+                      69 52       57 74                \
+                       70 53     56 73                 \
+                        71 54   55 72
 
   #define LEFT_PINKY_KEY  KEY_LH_C5R4
   #define LEFT_RINGY_KEY  KEY_LH_C4R4
@@ -1054,15 +960,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define LeftPinky(key, layer_index) LeftPinky_unroll(layer_index) (key)
-  #define LeftPinky_unroll(layer_index) LeftPinky_concat(LeftPinky_layer, layer_index)
-  #define LeftPinky_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define left_pinky_layer0_variant left_pinky_bilateral
-  #else
-    #define left_pinky_layer0_variant left_pinky
-  #endif
-  #define LeftPinky_layer0(key) left_pinky_layer0_variant LEFT_PINKY_MOD key
+  #define LeftPinky(key) left_pinky_bilateral LEFT_PINKY_MOD key
   #ifndef RIGHT_PINKY_HOLDING_TYPE
   #define RIGHT_PINKY_HOLDING_TYPE PINKY_HOLDING_TYPE
   #endif
@@ -1144,15 +1042,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define RightPinky(key, layer_index) RightPinky_unroll(layer_index) (key)
-  #define RightPinky_unroll(layer_index) RightPinky_concat(RightPinky_layer, layer_index)
-  #define RightPinky_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define right_pinky_layer0_variant right_pinky_bilateral
-  #else
-    #define right_pinky_layer0_variant right_pinky
-  #endif
-  #define RightPinky_layer0(key) right_pinky_layer0_variant RIGHT_PINKY_MOD key
+  #define RightPinky(key) right_pinky_bilateral RIGHT_PINKY_MOD key
   #ifndef LEFT_RINGY_HOLDING_TYPE
   #define LEFT_RINGY_HOLDING_TYPE RINGY_HOLDING_TYPE
   #endif
@@ -1234,15 +1124,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define LeftRingy(key, layer_index) LeftRingy_unroll(layer_index) (key)
-  #define LeftRingy_unroll(layer_index) LeftRingy_concat(LeftRingy_layer, layer_index)
-  #define LeftRingy_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define left_ringy_layer0_variant left_ringy_bilateral
-  #else
-    #define left_ringy_layer0_variant left_ringy
-  #endif
-  #define LeftRingy_layer0(key) left_ringy_layer0_variant LEFT_RINGY_MOD key
+  #define LeftRingy(key) left_ringy_bilateral LEFT_RINGY_MOD key
   #ifndef RIGHT_RINGY_HOLDING_TYPE
   #define RIGHT_RINGY_HOLDING_TYPE RINGY_HOLDING_TYPE
   #endif
@@ -1324,15 +1206,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define RightRingy(key, layer_index) RightRingy_unroll(layer_index) (key)
-  #define RightRingy_unroll(layer_index) RightRingy_concat(RightRingy_layer, layer_index)
-  #define RightRingy_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define right_ringy_layer0_variant right_ringy_bilateral
-  #else
-    #define right_ringy_layer0_variant right_ringy
-  #endif
-  #define RightRingy_layer0(key) right_ringy_layer0_variant RIGHT_RINGY_MOD key
+  #define RightRingy(key) right_ringy_bilateral RIGHT_RINGY_MOD key
   #ifndef LEFT_MIDDY_HOLDING_TYPE
   #define LEFT_MIDDY_HOLDING_TYPE MIDDY_HOLDING_TYPE
   #endif
@@ -1414,15 +1288,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define LeftMiddy(key, layer_index) LeftMiddy_unroll(layer_index) (key)
-  #define LeftMiddy_unroll(layer_index) LeftMiddy_concat(LeftMiddy_layer, layer_index)
-  #define LeftMiddy_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define left_middy_layer0_variant left_middy_bilateral
-  #else
-    #define left_middy_layer0_variant left_middy
-  #endif
-  #define LeftMiddy_layer0(key) left_middy_layer0_variant LEFT_MIDDY_MOD key
+  #define LeftMiddy(key) left_middy_bilateral LEFT_MIDDY_MOD key
   #ifndef RIGHT_MIDDY_HOLDING_TYPE
   #define RIGHT_MIDDY_HOLDING_TYPE MIDDY_HOLDING_TYPE
   #endif
@@ -1504,15 +1370,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define RightMiddy(key, layer_index) RightMiddy_unroll(layer_index) (key)
-  #define RightMiddy_unroll(layer_index) RightMiddy_concat(RightMiddy_layer, layer_index)
-  #define RightMiddy_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define right_middy_layer0_variant right_middy_bilateral
-  #else
-    #define right_middy_layer0_variant right_middy
-  #endif
-  #define RightMiddy_layer0(key) right_middy_layer0_variant RIGHT_MIDDY_MOD key
+  #define RightMiddy(key) right_middy_bilateral RIGHT_MIDDY_MOD key
   #ifndef LEFT_INDEX_HOLDING_TYPE
   #define LEFT_INDEX_HOLDING_TYPE INDEX_HOLDING_TYPE
   #endif
@@ -1594,15 +1452,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define LeftIndex(key, layer_index) LeftIndex_unroll(layer_index) (key)
-  #define LeftIndex_unroll(layer_index) LeftIndex_concat(LeftIndex_layer, layer_index)
-  #define LeftIndex_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define left_index_layer0_variant left_index_bilateral
-  #else
-    #define left_index_layer0_variant left_index
-  #endif
-  #define LeftIndex_layer0(key) left_index_layer0_variant LEFT_INDEX_MOD key
+  #define LeftIndex(key) left_index_bilateral LEFT_INDEX_MOD key
   #ifndef RIGHT_INDEX_HOLDING_TYPE
   #define RIGHT_INDEX_HOLDING_TYPE INDEX_HOLDING_TYPE
   #endif
@@ -1684,15 +1534,7 @@ behaviors {
       , <&macro_tap &kp MACRO_PLACEHOLDER>
       ;
   };
-  #define RightIndex(key, layer_index) RightIndex_unroll(layer_index) (key)
-  #define RightIndex_unroll(layer_index) RightIndex_concat(RightIndex_layer, layer_index)
-  #define RightIndex_concat(prefix, layer_index) prefix ## layer_index
-  #ifdef ENFORCE_BILATERAL
-    #define right_index_layer0_variant right_index_bilateral
-  #else
-    #define right_index_layer0_variant right_index
-  #endif
-  #define RightIndex_layer0(key) right_index_layer0_variant RIGHT_INDEX_MOD key
+  #define RightIndex(key) right_index_bilateral RIGHT_INDEX_MOD key
   #ifndef LEFT_RINGY_PINKY_HOLDING_TYPE
   #define LEFT_RINGY_PINKY_HOLDING_TYPE LEFT_RINGY_CHORD_HOLDING_TYPE
   #endif
@@ -2538,14 +2380,14 @@ behaviors {
   td_lsft_capsw: tap_dance_l_shift_caps_word {
     compatible = "zmk,behavior-tap-dance";
     #binding-cells = <0>;
-    tapping-term-ms = <TD_HOLDING_TIME>;
+    tapping-term-ms = <DANCE_HOLDING_TIME>;
     bindings = <&sticky_key_oneshot LSFT>, <&caps_word>;
   };
 
   td_rsft_capsw: tap_dance_r_shift_caps_word {
     compatible = "zmk,behavior-tap-dance";
     #binding-cells = <0>;
-    tapping-term-ms = <TD_HOLDING_TIME>;
+    tapping-term-ms = <DANCE_HOLDING_TIME>;
     bindings = <&sticky_key_oneshot RSFT>, <&caps_word>;
   };
 
@@ -2784,7 +2626,7 @@ behaviors {
   // sticky one-shot keys in order to trigger their hold (not tap) action.
   //
   #ifndef STICKY_HOLDING_TIME
-  #define STICKY_HOLDING_TIME (TAPPING_RESOLUTION + 50)
+  #define STICKY_HOLDING_TIME (TAPPING_RESOLUTION + 25)
   #endif
 
   sticky_key_modtap: sticky_key_modtap {

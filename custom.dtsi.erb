@@ -1,0 +1,162 @@
+<%
+  emit_setting = lambda do |name, value|
+%>
+  #define <%= name %> <%= value %>
+<%
+  end
+%>
+
+<%
+  emit_setting_ifndef = lambda do |name, value|
+%>
+  #ifndef <%= name %>
+  #define <%= name %> <%= value %>
+  #endif
+<%
+  end
+%>
+
+#define OPERATING_SYSTEM 'M' // choose 'L'inux, 'M'acOS, or 'W'indows
+#define DIFFICULTY_LEVEL  0  // 0:sunaku (150ms), 1:easy -> 5:hard (see below)
+#define ENFORCE_BILATERAL    // cancels single-handed home row mod+tap
+#define ENABLE_MOUSE_KEYS    // requires HID_POINTING override to "y"
+//#define SPACE_FORGIVENESS  // allow lingering taps on the space bar
+//#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
+//#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
+
+//
+// OPERATING_SYSTEM defines which operating system you intend to use
+// with this keymap, because shortcuts vary across operating systems.
+//
+// - https://zmk.dev/docs/codes
+// - https://en.wikipedia.org/wiki/Table_of_keyboard_shortcuts
+//
+#ifndef OPERATING_SYSTEM
+<%
+  OPERATING_SYSTEMS = {
+    macos:   "'M'",
+    linux:   "'L'",
+    windows: "'W'"
+  }.each_with_index do |(os, char), index|
+%>
+<%= index > 0 ? "//" : "  " %>#define OPERATING_SYSTEM <%= char %> // <%= os %>
+<%
+  end
+%>
+#endif
+#if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %>
+  #define _C      LG
+  #define _A_TAB  LGUI
+  #define _G_TAB  LALT
+  #define _REDO   LG(LS(Z))
+  #define _POWER  K_POWER
+  #define _WORD   LA
+  #define _HOME   LG(LEFT)
+  #define _END    LG(RIGHT)
+  #define _EMOJI  LG(LC(SPACE))
+  #define _FILES  LS(LA(M))
+  #define _GLOBE  GLOBE
+#else
+  #define _C      LC
+  #define _A_TAB  LALT
+  #define _G_TAB  LGUI
+  #define _REDO   LC(Y)
+  #define _POWER  C_POWER
+  #define _WORD   LC
+  #define _HOME   HOME
+  #define _END    END
+  #define _EMOJI  LG(DOT)
+  #define _FILES  LG(E)
+  #define _GLOBE  LGUI
+#endif
+#define _SLEEP      C_SLEEP
+#if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:windows] %>
+  #define _LOCK   LG(L)
+#elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %>
+  #define _LOCK   _C(LC(Q))
+#elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:linux] %>
+  #define _LOCK   K_LOCK
+#endif
+#define _UNDO       _C(Z)
+#define _CUT        _C(X)
+#define _COPY       _C(C)
+#define _PASTE      _C(V)
+#define _FIND       _C(F)
+#define _FIND_NEXT  _C(G)
+#define _FIND_PREV  _C(LS(G))
+
+//
+// Keymap specific knowledge of the base layer's alpha + ZMK layout
+//
+<%
+  # require 'json'
+  # keymap = JSON.load_file("keymap.json")
+
+  def resolve_nested_keystrokes(key)
+    if key
+      value = key["value"]
+      params = key.dig("params", 0)
+
+      if value == "&kp"
+        resolve_nested_keystrokes(params)
+      elsif nested = resolve_nested_keystrokes(params)
+        "#{value}(#{nested})"
+      else
+        value
+      end
+    end
+  end
+
+  # layers = keymap["layer_names"].zip(keymap["layers"]).to_h
+  # ALPHA_LAYERS_COUNT = keymap["layer_names"].find_index("Typing")
+  # ALPHA_LAYERS = layers.first(ALPHA_LAYERS_COUNT).each do |layer_name, layer_keys|
+  layers.first(ALPHA_LAYERS_COUNT).each do |layer_name, layer_keys|
+    layer_constant = "LAYER_#{layer_name}"
+%>
+#if defined(<%= layer_constant %>) && <%= layer_constant %> == 0
+<%
+  layer_keys.each_with_index do |key, index|
+    behavior = key["value"]
+    params = key.dig("params", 0, "value")
+
+    tap = 0 # &kp 0 is functionally equivalent to &none
+    lay = nil
+    case behavior
+    when "&kp"
+      tap = resolve_nested_keystrokes(key)
+
+    when "Custom"
+      case params.lstrip.sub(/^&/, '').rstrip
+      when /(?:Left|Right)\w+\s*\(\s*(\w+)/
+        tap = $1
+      when /engram_(\w+)/
+        tap = $1
+      when /parang_left/
+        tap = "LPAR"
+      when /parang_right/
+        tap = "RPAR"
+      when /\s+(LAYER_\w+)\s*/
+        lay = $1
+        tap = $' unless $'.empty?
+      when /([A-Z0-9_]+)(\s+0)*$/
+        tap = $1
+      end
+    end
+
+    coords = KEY_BY_POS[index]
+%>
+  #define KEY_<%= coords %> <%= tap %>
+<%
+    if lay
+%>
+  #define LAY_<%= coords %> <%= lay %>
+<%
+    end
+  end
+%>
+#endif
+<%
+  end
+%>
+
+behaviors ;

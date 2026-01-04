@@ -21,6 +21,7 @@
 
 /* On demand includes */
 #include <dt-bindings/zmk/pointing.h>
+#include <input/processors.dtsi>
 
 /* Helper Macros, based on https://github.com/urob/zmk-helpers/ */
 

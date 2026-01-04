@@ -1,6 +1,7 @@
 require 'rake/clean'
 require 'json'
 require 'erb'
+require './helpers'
 
 task :default => [:dtsi, :keymap, :dot, :pdf]
 
@@ -17,19 +18,30 @@ POS_BY_KEY = keymap_zmk.grep(/^#define POS_[LR]H_\w+ \d+/).map do |line|
 end.to_h
 KEY_BY_POS = POS_BY_KEY.invert
 
+keymap_json = JSON.load_file('keymap.json')
+layers = keymap_json["layer_names"].zip(keymap_json["layers"]).to_h
+layer_names = keymap_json["layer_names"]
+ALPHA_LAYERS_COUNT = layer_names.find_index("Typing")
+NORMAL_LAYERS_COUNT = keymap_json["layer_names"].find_index("Lower")
+alpha_layer_ids = (0...ALPHA_LAYERS_COUNT).to_a.join(" ")
+typing_layer_ids = (0..ALPHA_LAYERS_COUNT).to_a.join(" ")
+normal_layer_ids = (0..NORMAL_LAYERS_COUNT).to_a.join(" ")
+
 dtsi_files = FileList['*.dtsi.erb'].each do |erb|
   dtsi = erb.pathmap('%X')
   dtsi_base = dtsi.pathmap('%X')
-  file dtsi => FileList[erb, "#{dtsi_base}.{json,zmk}", '*.yaml', __FILE__]
+  # file dtsi => FileList[erb, "#{dtsi_base}.{json,zmk}", '*.yaml', __FILE__]
+  file dtsi => FileList[erb, __FILE__]
   CLEAN.include "#{erb}.tmp"
 
   dtsi_min = "#{dtsi}.min"
   file dtsi_min => dtsi
+  CLOBBER.include dtsi
   CLOBBER.include dtsi_min
 end
 task :dtsi => dtsi_files
 
-rule '.dtsi' => '.dtsi.erb' do |t|
+rule '.dtsi' => '.dtsi.erb' do |t| 
   input = File.read(t.source)
     # NOTE: this may shift line numbers, hence dump *.tmp below
     .gsub(/\n(?= *<%(?!=))/, '') # remove leading newline
@@ -38,7 +50,7 @@ rule '.dtsi' => '.dtsi.erb' do |t|
   template.filename = t.source + '.tmp'
   File.write(template.filename, input) # for error line numbers
 
-  output = template.result()
+  output = template.result(binding)
     .gsub(/ +$/, '') # remove trailing spaces
     .gsub(/\n+(?= +#(?!define))/, "\n") # tighten #elif
   File.write(t.name, output)
@@ -54,17 +66,42 @@ rule '.dtsi.min' => '.dtsi' do |t|
   File.write(t.name, minified)
 end
 
-file 'glove80.keymap' => FileList['glove80.keymap.head', 'keymap.dtsi.min', 'glove80.keymap.foot'] do |t|
-  sh "cat #{t.prerequisites.join(' ')} > #{t.name}"
+file 'glove80.keymap' => ['glove80.keymap.erb', 'custom.dtsi', 'combos.dtsi', 'macros.dtsi', 'mouse.dtsi'] do |t|
+  sh "erb #{t.prerequisites[0]} > #{t.name}"
 end
 CLOBBER.include 'glove80.keymap'
-task :keymap => ['glove80.keymap']
+task :keymap => 'glove80.keymap'
+
+# keymap_files = FileList['*.keymap.erb']
+# rule '.keymap' => ['.keymap.erb', :dtsi_files] do |t|
+  # input = File.read(t.source)
+    #NOTE: this may shift line numbers, hence dump *.tmp below
+    # .gsub(/\n(?= *<%(?!=))/, '') # remove leading newline
+# 
+  # template = ERB.new(input, trim_mode: '<>')
+  # template.filename = t.source + '.tmp'
+  # File.write(template.filename, input) # for error line numbers
+# 
+  # output = template.result()
+    # .gsub(/ +$/, '') # remove trailing spaces
+    # .gsub(/\n+(?= +#(?!define))/, "\n") # tighten #elif
+  # File.write(t.name, output)
+  # CLOBBER.include t.name
+# end
+
+  # file 'glove80.keymap' => FileList['glove80.keymap.head', 'keymap.dtsi.min', 'mouse.dtsi.min', 'glove80.keymap.foot'] do |t|
+  #   sh "cat #{t.prerequisites.join(' ')} > #{t.name}"
+  # end
+  # CLOBBER.include 'glove80.keymap'
+  # task :keymap => ['glove80.keymap']
 
 task :json => ['keymap.dtsi.min', 'keymap.json'] do |t|
   keymap = JSON.load_file("keymap.json")
   custom = File.read('keymap.dtsi.min')
+  combos = File.read('combos.dtsi.min')
   keymap["custom_defined_behaviors"] = custom
-  File.write('keymap.json', JSON.pretty_generate(keymap))
+  keymap["combos"] = combos
+  File.write('glove80.json', JSON.pretty_generate(keymap))
 end
 
 #-----------------------------------------------------------------------------

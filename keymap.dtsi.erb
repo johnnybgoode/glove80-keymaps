@@ -1,10 +1,3 @@
-//////////////////////////////////////////////////////////////////////////////
-//
-// Sunaku's Keymap v42-rc7 -- "Glorious Engrammer"
-// - https://github.com/sunaku/glove80-keymaps
-//
-//////////////////////////////////////////////////////////////////////////////
-
 <%
   emit_setting = lambda do |name, value|
 %>
@@ -49,43 +42,6 @@
 //#define SPACE_FORGIVENESS  // allow lingering taps on the space bar
 //#define THUMB_FORGIVENESS  // allow lingering taps on the thumb keys
 //#define SHIFT_FORGIVENESS  // requires v24.08-beta or newer firmware
-
-<%
-  TAPPING_RESOLUTION = 175
-  emit_setting.(:TAPPING_RESOLUTION, TAPPING_RESOLUTION)
-
-  INDEX_HOLDING_TIME = TAPPING_RESOLUTION + 40 # 215ms
-  MIDDY_HOLDING_TIME = INDEX_HOLDING_TIME + 20 # 235ms
-  RINGY_HOLDING_TIME = MIDDY_HOLDING_TIME + 20 # 255ms
-  PINKY_HOLDING_TIME = TAPPING_RESOLUTION + 25 # 200ms
-
-  PINKY_REPEAT_DECAY = TAPPING_RESOLUTION + 150 # +25ms over default
-  PINKY_STREAK_DECAY = TAPPING_RESOLUTION - 50  # -25ms from default
-  emit_setting.(:PINKY_HOLDING_TIME, resolve_tap_timing.(PINKY_HOLDING_TIME))
-  emit_setting.(:PINKY_REPEAT_DECAY, resolve_tap_timing.(PINKY_REPEAT_DECAY))
-  emit_setting.(:PINKY_STREAK_DECAY, resolve_tap_timing.(PINKY_STREAK_DECAY))
-
-  RIGHT_MIDDY_HOLDING_TIME = TAPPING_RESOLUTION + 125 # comp for bad switch?
-  emit_setting.(:RIGHT_MIDDY_HOLDING_TIME, resolve_tap_timing.(RIGHT_MIDDY_HOLDING_TIME))
-
-  emit_setting.(:THUMB_HOLDING_TIME, resolve_tap_timing.(175)) # - 25ms vs default
-  emit_setting.(:SPACE_HOLDING_TIME, resolve_tap_timing.(250)) # + 50ms vs default
-
-  # Tap dance
-  emit_setting.(:DANCE_HOLDING_TIME, resolve_tap_timing.(300))
-
-  emit_setting.(:HOMEY_REPEAT_DECAY, resolve_tap_timing.(300)) # default
-  emit_setting.(:INDEX_REPEAT_DECAY, resolve_tap_timing.(200)) # -100ms vs default
-  emit_setting.(:THUMB_REPEAT_DECAY, resolve_tap_timing.(300)) # default
-  emit_setting.(:SPACE_REPEAT_DECAY, resolve_tap_timing.(200)) # +50ms vs default 
-  emit_setting.(:HOMEY_STREAK_DECAY, resolve_tap_timing.(175)) # +25ms vs default
-
-  emit_setting.(:PINKY_FINGER_MOD,   'LSFT')
-  emit_setting.(:LEFT_RINGY_MOD,     'LALT')
-  emit_setting.(:RIGHT_RINGY_MOD,    'RALT')
-  emit_setting.(:MIDDY_FINGER_MOD,   'LGUI')
-  emit_setting.(:INDEX_FINGER_MOD,   'LCTL')
-%>
 
 //
 // OPERATING_SYSTEM defines which operating system you intend to use
@@ -152,8 +108,8 @@
 // Keymap specific knowledge of the base layer's alpha + ZMK layout
 //
 <%
-  require 'json'
-  keymap = JSON.load_file("keymap.json")
+  # require 'json'
+  # keymap = JSON.load_file("keymap.json")
 
   def resolve_nested_keystrokes(key)
     if key
@@ -170,9 +126,10 @@
     end
   end
 
-  layers = keymap["layer_names"].zip(keymap["layers"]).to_h
-  ALPHA_LAYERS_COUNT = keymap["layer_names"].find_index("Typing")
-  ALPHA_LAYERS = layers.first(ALPHA_LAYERS_COUNT).each do |layer_name, layer_keys|
+  # layers = keymap["layer_names"].zip(keymap["layers"]).to_h
+  # ALPHA_LAYERS_COUNT = keymap["layer_names"].find_index("Typing")
+  # ALPHA_LAYERS = layers.first(ALPHA_LAYERS_COUNT).each do |layer_name, layer_keys|
+  layers.first(ALPHA_LAYERS_COUNT).each do |layer_name, layer_keys|
     layer_constant = "LAYER_#{layer_name}"
 %>
 #if defined(<%= layer_constant %>) && <%= layer_constant %> == 0
@@ -223,13 +180,6 @@
 
 combos {
   compatible = "zmk,combos";
-  <%
-    alpha_layer_ids = (0...ALPHA_LAYERS_COUNT).to_a.join(" ")
-    typing_layer_ids = (0..ALPHA_LAYERS_COUNT).to_a.join(" ")
-
-    NORMAL_LAYERS_COUNT = keymap["layer_names"].find_index("Lower")
-    normal_layer_ids = (0..NORMAL_LAYERS_COUNT).to_a.join(" ")
-  %>
 
   //
   // COMBO_FIRING_DECAY defines how much time you have left (milliseconds)
@@ -249,7 +199,6 @@ combos {
   %>
 
   // T2+T3
-
   combo_sticky_globe_left {
     timeout-ms = <COMBO_FIRING_DECAY>;
     key-positions = <POS_LH_T2 POS_LH_T3>;
@@ -419,6 +368,42 @@ combos {
 };
 
 behaviors {
+  <%
+    TAPPING_RESOLUTION = 175
+    emit_setting.(:TAPPING_RESOLUTION, TAPPING_RESOLUTION)
+
+    INDEX_HOLDING_TIME = TAPPING_RESOLUTION + 40 # 215ms
+    MIDDY_HOLDING_TIME = INDEX_HOLDING_TIME + 20 # 235ms
+    RINGY_HOLDING_TIME = MIDDY_HOLDING_TIME + 20 # 255ms
+    PINKY_HOLDING_TIME = TAPPING_RESOLUTION + 25 # 200ms
+
+    PINKY_REPEAT_DECAY = TAPPING_RESOLUTION + 150 # +25ms over default
+    PINKY_STREAK_DECAY = TAPPING_RESOLUTION - 50  # -25ms from default
+    emit_setting.(:PINKY_HOLDING_TIME, resolve_tap_timing.(PINKY_HOLDING_TIME))
+    emit_setting.(:PINKY_REPEAT_DECAY, resolve_tap_timing.(PINKY_REPEAT_DECAY))
+    emit_setting.(:PINKY_STREAK_DECAY, resolve_tap_timing.(PINKY_STREAK_DECAY))
+
+    RIGHT_MIDDY_HOLDING_TIME = TAPPING_RESOLUTION + 125 # comp for bad switch?
+    emit_setting.(:RIGHT_MIDDY_HOLDING_TIME, resolve_tap_timing.(RIGHT_MIDDY_HOLDING_TIME))
+
+    emit_setting.(:THUMB_HOLDING_TIME, resolve_tap_timing.(175)) # - 25ms vs default
+    emit_setting.(:SPACE_HOLDING_TIME, resolve_tap_timing.(250)) # + 50ms vs default
+
+    # Tap dance
+    emit_setting.(:DANCE_HOLDING_TIME, resolve_tap_timing.(300))
+
+    emit_setting.(:HOMEY_REPEAT_DECAY, resolve_tap_timing.(300)) # default
+    emit_setting.(:INDEX_REPEAT_DECAY, resolve_tap_timing.(200)) # -100ms vs default
+    emit_setting.(:THUMB_REPEAT_DECAY, resolve_tap_timing.(300)) # default
+    emit_setting.(:SPACE_REPEAT_DECAY, resolve_tap_timing.(200)) # +50ms vs default 
+    emit_setting.(:HOMEY_STREAK_DECAY, resolve_tap_timing.(175)) # +25ms vs default
+
+    emit_setting.(:PINKY_FINGER_MOD,   'LSFT')
+    emit_setting.(:LEFT_RINGY_MOD,     'LALT')
+    emit_setting.(:RIGHT_RINGY_MOD,    'RALT')
+    emit_setting.(:MIDDY_FINGER_MOD,   'LGUI')
+    emit_setting.(:INDEX_FINGER_MOD,   'LCTL')
+  %>
 
   //////////////////////////////////////////////////////////////////////////
   //
@@ -427,52 +412,6 @@ behaviors {
   // - https://github.com/urob/zmk-config#timeless-homerow-mods
   //
   //////////////////////////////////////////////////////////////////////////
-
-  //
-  // DIFFICULTY_LEVEL specifies your level of expertise with this keymap.
-  // It's meant to help newcomers gradually work their way up to mastery.
-  //
-  // #define DIFFICULTY_LEVEL 1 // novice (500ms)
-  // #define DIFFICULTY_LEVEL 2 // slower (400ms)
-  // #define DIFFICULTY_LEVEL 3 // normal (300ms)
-  // #define DIFFICULTY_LEVEL 4 // faster (200ms)
-  // #define DIFFICULTY_LEVEL 5 // expert (100ms)
-  //
-  // You can disable this setting by omitting it or assigning a `0` zero,
-  // in which case it will default to my personal set of time thresholds.
-  //
-  // #define DIFFICULTY_LEVEL 0 // sunaku (150ms)
-  //
-  // No matter what difficulty level you choose, you can always override
-  // any settings in this keymap at the beginning of this configuration.
-  //
-  #ifdef DIFFICULTY_LEVEL
-    #if DIFFICULTY_LEVEL > 0 && DIFFICULTY_LEVEL < 6
-      #ifndef TAPPING_RESOLUTION
-        #define TAPPING_RESOLUTION ((6 - DIFFICULTY_LEVEL) * 100)
-      #endif
-    #endif
-  #endif
-
-  //
-  // TAPPING_RESOLUTION specifies the maximum speed at which the keyboard
-  // confuses your taps as being holds when you type on home row mod keys.
-  // When you lower this value, the same confusion should still occur; but
-  // when you raise this value, you should be able to type normally again.
-  //
-  <%
-    TAPPING_RESOLUTION = 150 # my personal threshold on Kailh Choc v1 Reds
-    emit_setting_ifndef.(:TAPPING_RESOLUTION, TAPPING_RESOLUTION)
-
-    resolve_tap_timing = lambda do |milliseconds|
-      delta = milliseconds - TAPPING_RESOLUTION
-      if delta == 0
-        "TAPPING_RESOLUTION"
-      else
-        "(TAPPING_RESOLUTION #{delta > 0 ? "+ #{delta}" : "- #{-delta}"})"
-      end
-    end
-  %>
 
   //
   // ENFORCE_BILATERAL cancels out single-handed home row mods activation by
@@ -546,32 +485,6 @@ behaviors {
   //#define SPACE_FORGIVENESS
 
   //
-  // The *_FINGER_MOD specify which modifiers are used by home row mod keys.
-  // Here, we use Miryoku's "GACS" (Win, Alt, Ctrl, Shift) order by default,
-  // unless OPERATING_SYSTEM is macOS, in which case Win & Ctrl are swapped,
-  // unless MACOS_USE_GACS is also defined to suppress that Win & Ctrl swap.
-  //
-  #ifndef PINKY_FINGER_MOD
-    #if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %> && !defined(MACOS_USE_GACS)
-      #define PINKY_FINGER_MOD LCTL
-    #else
-      #define PINKY_FINGER_MOD LGUI
-    #endif
-  #endif
-  <%
-    emit_setting_ifndef.(:RINGY_FINGER_MOD, :LALT)
-  %>
-  #ifndef MIDDY_FINGER_MOD
-    #if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %> && !defined(MACOS_USE_GACS)
-      #define MIDDY_FINGER_MOD LGUI
-    #else
-      #define MIDDY_FINGER_MOD LCTL
-    #endif
-  #endif
-  <%
-    emit_setting_ifndef.(:INDEX_FINGER_MOD, :LSFT)
-  %>
-  //
   // The following settings let you configure mods individually, per finger:
   //
   <%
@@ -601,16 +514,6 @@ behaviors {
   //
   <%
     emit_setting_ifndef.(:HOMEY_HOLDING_TIME, resolve_tap_timing.(240))
-
-    INDEX_HOLDING_TIME = TAPPING_RESOLUTION + 40 # 190ms
-    MIDDY_HOLDING_TIME = INDEX_HOLDING_TIME + 20 # 210ms
-    RINGY_HOLDING_TIME = MIDDY_HOLDING_TIME + 20 # 230ms
-    PINKY_HOLDING_TIME = RINGY_HOLDING_TIME + 40 # 280ms
-
-    emit_setting_ifndef.(:INDEX_HOLDING_TIME, resolve_tap_timing.(INDEX_HOLDING_TIME))
-    emit_setting_ifndef.(:MIDDY_HOLDING_TIME, resolve_tap_timing.(MIDDY_HOLDING_TIME))
-    emit_setting_ifndef.(:RINGY_HOLDING_TIME, resolve_tap_timing.(RINGY_HOLDING_TIME))
-    emit_setting_ifndef.(:PINKY_HOLDING_TIME, resolve_tap_timing.(PINKY_HOLDING_TIME))
   %>
 
   //
@@ -1365,258 +1268,3 @@ macros {
     bindings = <&kp LS(UP) &kp LS(_HOME)>;
   )
 };
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Mouse keys (keyboard mouse control) requires v24.12 firmware or newer:
-// override the "HID_POINTING" setting to "y" in Advanced Configuration
-// and then select "v24.12" firmware from the drop-down menu located at
-// Glove80 Layout Editor > Settings > Advanced Settings > Firmware Version
-//
-// Alternatively, you can use either PR36 or PR23 beta firmware for this:
-// select "community.pr36.mouse-keys" from the drop-down menu located at
-// Glove80 Layout Editor > Settings > Advanced Settings > Firmware Version
-//
-// - https://github.com/moergo-sc/zmk/pull/36
-// - https://github.com/moergo-sc/zmk/pull/23
-// - https://gist.github.com/krissen/dd27082e7ab0575619c7a31f4d2ec7ae
-// - https://github.com/zmkfirmware/zmk/compare/main...urob:zmk:mouse-3.2
-// - https://github.com/caksoylar/zmk-config/commit/0020c23c544cd7111013f0114609d1fb90e0e475
-// - https://github.com/caksoylar/zmk-config/commit/e35ee2f08788927683df7bbdd7fc73434473886e
-//
-//////////////////////////////////////////////////////////////////////////
-
-//
-// NATURAL_SCROLLING reverses the directionality of the mouse scroll wheel
-// to support "natural scrolling" in macOS and other desktop environments.
-//
-//#define NATURAL_SCROLLING
-
-#ifdef NATURAL_SCROLLING
-  #define MOUSE_SCROLL_UP    SCRL_DOWN
-  #define MOUSE_SCROLL_DOWN  SCRL_UP
-  #define MOUSE_SCROLL_LEFT  SCRL_RIGHT
-  #define MOUSE_SCROLL_RIGHT SCRL_LEFT
-#else
-  #define MOUSE_SCROLL_UP    SCRL_UP
-  #define MOUSE_SCROLL_DOWN  SCRL_DOWN
-  #define MOUSE_SCROLL_LEFT  SCRL_LEFT
-  #define MOUSE_SCROLL_RIGHT SCRL_RIGHT
-#endif
-
-//
-// MOUSE_MOTION_DELAY defines how long to wait (milliseconds) before starting
-// to move the mouse pointer.
-//
-#ifndef MOUSE_MOTION_DELAY
-#define MOUSE_MOTION_DELAY 0
-#endif
-
-//
-// MOUSE_MOTION_ACCELERATION_EXPONENT sets how the mouse pointer accelerates:
-//
-// acceleration exponent 0: uniform speed
-// acceleration exponent 1: uniform acceleration
-// acceleration exponent 2: uniform jerk
-//
-#ifndef MOUSE_MOTION_ACCELERATION_EXPONENT
-#define MOUSE_MOTION_ACCELERATION_EXPONENT 1
-#endif
-
-//
-// MOUSE_MOTION_TIME_TO_MAXIMUM_SPEED defines how long to wait (milliseconds)
-// before the mouse pointer speed is suddenly boosted to the maximum value.
-//
-#ifndef MOUSE_MOTION_TIME_TO_MAXIMUM_SPEED
-#define MOUSE_MOTION_TIME_TO_MAXIMUM_SPEED 300
-#endif
-
-//
-// MOUSE_MOTION_MAXIMUM_SPEED defines how quickly the mouse pointer can move.
-//
-#ifndef MOUSE_MOTION_MAXIMUM_SPEED
-#define MOUSE_MOTION_MAXIMUM_SPEED 600
-#endif
-
-//
-// MOUSE_SCROLL_DELAY defines how long to wait (milliseconds) before starting
-// to move the mouse pointer.
-//
-#ifndef MOUSE_SCROLL_DELAY
-#define MOUSE_SCROLL_DELAY 0
-#endif
-
-//
-// MOUSE_SCROLL_ACCELERATION_EXPONENT sets how the mouse pointer accelerates:
-//
-// acceleration exponent 0: uniform speed
-// acceleration exponent 1: uniform acceleration
-// acceleration exponent 2: uniform jerk
-//
-#ifndef MOUSE_SCROLL_ACCELERATION_EXPONENT
-#define MOUSE_SCROLL_ACCELERATION_EXPONENT 0
-#endif
-
-//
-// MOUSE_SCROLL_TIME_TO_MAXIMUM_SPEED defines how long to wait (milliseconds)
-// before the mouse pointer speed is suddenly boosted to the maximum value.
-//
-#ifndef MOUSE_SCROLL_TIME_TO_MAXIMUM_SPEED
-#define MOUSE_SCROLL_TIME_TO_MAXIMUM_SPEED 300
-#endif
-
-//
-// MOUSE_SCROLL_MAXIMUM_SPEED defines how quickly the mouse wheel can scroll.
-//
-#ifndef MOUSE_SCROLL_MAXIMUM_SPEED
-#define MOUSE_SCROLL_MAXIMUM_SPEED 10
-#endif
-
-//
-// MOUSE_SCALER_FINE sets parameters for the &zip_xy_scaler input processor:
-// https://zmk.dev/docs/keymaps/input-processors/scaler
-//
-#ifndef MOUSE_SCALER_FINE
-#define MOUSE_SCALER_FINE 1 16
-#endif
-
-//
-// MOUSE_SCALER_SLOW sets parameters for the &zip_xy_scaler input processor:
-// https://zmk.dev/docs/keymaps/input-processors/scaler
-//
-#ifndef MOUSE_SCALER_SLOW
-#define MOUSE_SCALER_SLOW 1 4
-#endif
-
-//
-// MOUSE_SCALER_FAST sets parameters for the &zip_xy_scaler input processor:
-// https://zmk.dev/docs/keymaps/input-processors/scaler
-//
-#ifndef MOUSE_SCALER_FAST
-#define MOUSE_SCALER_FAST 4 1
-#endif
-
-//
-// MOUSE_SCALER_WARP sets parameters for the &zip_xy_scaler input processor:
-// https://zmk.dev/docs/keymaps/input-processors/scaler
-//
-#ifndef MOUSE_SCALER_WARP
-#define MOUSE_SCALER_WARP 12 1
-#endif
-
-<%
-  emit_at_root_level.() do
-%>
-#ifdef ENABLE_MOUSE_KEYS
-  // ==== MOUSE-KEY <section begins> ====
-  #define ZMK_POINTING_DEFAULT_MOVE_VAL MOUSE_MOTION_MAXIMUM_SPEED
-  #define ZMK_POINTING_DEFAULT_SCRL_VAL MOUSE_SCROLL_MAXIMUM_SPEED
-  #include <dt-bindings/zmk/pointing.h>
-  &mmv {
-    delay-ms = <MOUSE_MOTION_DELAY>;
-    acceleration-exponent = <MOUSE_MOTION_ACCELERATION_EXPONENT>;
-    time-to-max-speed-ms = <MOUSE_MOTION_TIME_TO_MAXIMUM_SPEED>;
-  };
-  &msc {
-    delay-ms = <MOUSE_SCROLL_DELAY>;
-    acceleration-exponent = <MOUSE_SCROLL_ACCELERATION_EXPONENT>;
-    time-to-max-speed-ms = <MOUSE_SCROLL_TIME_TO_MAXIMUM_SPEED>;
-  };
-  //
-  // Scaling for mouse movement, based on @caksoylar's example:
-  // https://github.com/caksoylar/zmk-config/commit/0020c23c544cd7111013f0114609d1fb90e0e475
-  //
-  #include <input/processors.dtsi>
-  &mmv_input_listener {
-    #ifdef LAYER_MouseFine
-    fine {
-      layers = <LAYER_MouseFine>;
-      input-processors = <&zip_xy_scaler MOUSE_SCALER_FINE>;
-    };
-    #endif
-    #ifdef LAYER_MouseSlow
-    slow {
-      layers = <LAYER_MouseSlow>;
-      input-processors = <&zip_xy_scaler MOUSE_SCALER_SLOW>;
-    };
-    #endif
-    #ifdef LAYER_MouseFast
-    fast {
-      layers = <LAYER_MouseFast>;
-      input-processors = <&zip_xy_scaler MOUSE_SCALER_FAST>;
-    };
-    #endif
-    #ifdef LAYER_MouseWarp
-    warp {
-      layers = <LAYER_MouseWarp>;
-      input-processors = <&zip_xy_scaler MOUSE_SCALER_WARP>;
-    };
-    #endif
-  };
-  //
-  // Scaling for mouse scrolling, based on @caksoylar's example:
-  // https://github.com/caksoylar/zmk-config/commit/e35ee2f08788927683df7bbdd7fc73434473886e
-  //
-  #include <zephyr/dt-bindings/input/input-event-codes.h>
-  / {
-    input_processors {
-      zip_scroll_scaling_processor: zip_scroll_scaling_processor {
-        compatible = "zmk,input-processor-scaler";
-        #input-processor-cells = <2>;
-        type = <INPUT_EV_REL>;
-        codes = <INPUT_REL_WHEEL INPUT_REL_HWHEEL>;
-        track-remainders;
-      };
-    };
-  };
-  &msc_input_listener {
-    #ifdef LAYER_MouseFine
-    fine {
-      layers = <LAYER_MouseFine>;
-      input-processors = <&zip_scroll_scaling_processor MOUSE_SCALER_FINE>;
-    };
-    #endif
-    #ifdef LAYER_MouseSlow
-    slow {
-      layers = <LAYER_MouseSlow>;
-      input-processors = <&zip_scroll_scaling_processor MOUSE_SCALER_SLOW>;
-    };
-    #endif
-    #ifdef LAYER_MouseFast
-    fast {
-      layers = <LAYER_MouseFast>;
-      input-processors = <&zip_scroll_scaling_processor MOUSE_SCALER_FAST>;
-    };
-    #endif
-    #ifdef LAYER_MouseWarp
-    warp {
-      layers = <LAYER_MouseWarp>;
-      input-processors = <&zip_scroll_scaling_processor MOUSE_SCALER_WARP>;
-    };
-    #endif
-  };
-  // ==== MOUSE-KEY <section ends> =====
-#else
-  #define mkp none
-  #define mmv none
-  #define msc none
-  #define LCLK
-  #define MCLK
-  #define RCLK
-  #define MB1
-  #define MB2
-  #define MB3
-  #define MB4
-  #define MB5
-  #define MOVE_UP
-  #define MOVE_DOWN
-  #define MOVE_LEFT
-  #define MOVE_RIGHT
-  #define SCRL_UP
-  #define SCRL_DOWN
-  #define SCRL_LEFT
-  #define SCRL_RIGHT
-#endif
-<%
-  end
-%>

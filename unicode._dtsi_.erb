@@ -1,0 +1,598 @@
+//
+// The OPERATING_SYSTEM setting also affects the UNICODE() function defined below, as
+// each OS has different shortcuts for typing Unicode hex characters.
+//
+// NOTE: You may need to enable Unicode hexadecimal input in your OS:
+// - (macOS) https://uknowit.uwgb.edu/page.php?id=22623
+//     and   https://github.com/ldanet/unicode-hex-input-fix
+// - (Linux) https://help.ubuntu.com/stable/ubuntu-help/tips-specialchars.html.en#ctrlshiftu
+// - (Windows) https://github.com/samhocevar/wincompose
+//
+// Specifically, Windows users should be running the WinCompose tool,
+// which lets you type Unicode characters via hexadecimal codepoints.
+//
+
+  //////////////////////////////////////////////////////////////////////////
+  //
+  // World layer - international characters
+  //
+  //////////////////////////////////////////////////////////////////////////
+
+  //
+  // WORLD_USE_COMPOSE uses OS-native Compose keycodes instead of Unicode
+  // for characters in the "compositions" section of the `world.yaml` file.
+  //
+  // NOTE: keep this setting disabled when using UnicodeHexInput in macOS
+  // to avoid inconsistent behavior when typing World vs Emoji layer keys.
+  //
+  //#define WORLD_USE_COMPOSE
+
+  //
+  // WORLD_HOST_AZERTY indicates that your computer is set to AZERTY locale.
+  //
+  //#define WORLD_HOST_AZERTY
+
+  #ifdef WORLD_HOST_AZERTY
+    #define WORLD_SHIFT_NUMBER
+    #define _NA Q
+  #endif
+
+  //
+  // WORLD_SHIFT_NUMBER indicates that Shift must be applied when typing out
+  // digits from the number row, which is needed for locales such as AZERTY.
+  //
+  //#define WORLD_SHIFT_NUMBER
+
+  #ifdef WORLD_SHIFT_NUMBER
+  <%
+    for digit in 0..9 do
+  %>
+    #define _N<%= digit %> LS(N<%= digit %>)
+  <%
+    end
+  %>
+  #endif
+
+  //
+  // UNICODE_TAP_DELAY defines how long the macro waits (milliseconds)
+  // between keystrokes while inputting the Unicode codepoint shortcut.
+  //
+  <%
+    emit_setting_ifndef.(:UNICODE_TAP_DELAY, 1)
+  %>
+
+  //
+  // UNICODE_SEQ_DELAY defines how long the macro waits (milliseconds)
+  // between emitting Unicode codepoints in multi-codepoint characters.
+  //
+  <%
+    emit_setting_ifndef.(:UNICODE_SEQ_DELAY, 10)
+  %>
+
+  #define UNICODE(name, ...) \
+    ZMK_MACRO(name, \
+      wait-ms = <UNICODE_TAP_DELAY>; \
+      tap-ms = <UNICODE_TAP_DELAY>; \
+      bindings = __VA_ARGS__; \
+    )
+
+  //
+  // UNICODE_SEQ_LINUX() specifies how Unicode hexadecimal codepoint
+  // keystrokes are transformed into Unicode characters under Linux.
+  //
+  #ifndef UNICODE_SEQ_LINUX
+  #define UNICODE_SEQ_LINUX(keystrokes) \
+    <&macro_tap &kp LC(LS(U)) keystrokes &kp ENTER>
+  #endif
+
+  //
+  // UNICODE_SEQ_MACOS() specifies how Unicode hexadecimal codepoint
+  // keystrokes are transformed into Unicode characters under macOS.
+  //
+  #ifndef UNICODE_SEQ_MACOS
+  #define UNICODE_SEQ_MACOS(keystrokes) \
+    <&macro_press &kp LALT> ,\
+    <&macro_tap keystrokes> ,\
+    <&macro_release &kp LALT>
+  #endif
+
+  //
+  // UNICODE_SEQ_WINDOWS() specifies how Unicode hexadecimal codepoint
+  // keystrokes are transformed into Unicode characters under Windows.
+  //
+  // If you've configured WinCompose to use a different trigger hotkey,
+  // such as F13 instead of the default RA(U) shortcut, simply override
+  // this definition to adapt all UNICODE() function calls accordingly.
+  //
+  #ifndef UNICODE_SEQ_WINDOWS
+  #define UNICODE_SEQ_WINDOWS(keystrokes) \
+    <&macro_tap &kp RALT &kp U keystrokes &kp ENTER>
+  #endif
+
+  //
+  // COMPOSE_KEY_LINUX specifies the keycode for Compose key in Linux,
+  // which may be RALT by default but can be reconfigured as follows:
+  //
+  // $ setxkbmap -option compose:sclk # use ScrollLock as Compose key
+  //
+  // See xkeyboard-config(7) for possible choices for the Compose key:
+  // https://manpages.debian.org/stable/xkb-data/xkeyboard-config.7.en.html#Position_of_Compose_key
+  //
+  // #define COMPOSE_KEY_LINUX RALT            // compose:ralt
+  // #define COMPOSE_KEY_LINUX LGUI            // compose:lwin
+  // #define COMPOSE_KEY_LINUX RA(LGUI)        // compose:lwin-altgr
+  // #define COMPOSE_KEY_LINUX RGUI            // compose:rwin
+  // #define COMPOSE_KEY_LINUX RA(RGUI)        // compose:rwin-altgr
+  // #define COMPOSE_KEY_LINUX K_MENU          // compose:menu
+  // #define COMPOSE_KEY_LINUX RA(K_MENU)      // compose:menu-altgr
+  // #define COMPOSE_KEY_LINUX LCTL            // compose:lctrl
+  // #define COMPOSE_KEY_LINUX RA(LCTL)        // compose:lctrl-altgr
+  // #define COMPOSE_KEY_LINUX RCTL            // compose:rctrl
+  // #define COMPOSE_KEY_LINUX RA(RCTL)        // compose:rctrl-altgr
+  // #define COMPOSE_KEY_LINUX CAPS            // compose:caps
+  // #define COMPOSE_KEY_LINUX RA(CAPS)        // compose:caps-altgr
+  // #define COMPOSE_KEY_LINUX NON_US_BSLH     // compose:102
+  // #define COMPOSE_KEY_LINUX RA(NON_US_BSLH) // compose:102-altgr
+  // #define COMPOSE_KEY_LINUX PAUSE_BREAK     // compose:paus
+  // #define COMPOSE_KEY_LINUX PSCRN           // compose:prsc
+  // #define COMPOSE_KEY_LINUX SLCK            // compose:sclk
+  //
+  <%
+    emit_setting_ifndef.(:COMPOSE_KEY_LINUX, :RALT)
+  %>
+
+  //
+  // COMPOSE_SEQ_LINUX() prefixes keystrokes with the Linux Compose key.
+  //
+  #ifndef COMPOSE_SEQ_LINUX
+  #define COMPOSE_SEQ_LINUX(keystrokes) \
+    <&macro_tap &kp COMPOSE_KEY_LINUX keystrokes>
+  #endif
+
+  //
+  // COMPOSE_SEQ_MACOS() formats keystrokes for macOS character entry.
+  //
+  #ifndef COMPOSE_SEQ_MACOS
+  #define COMPOSE_SEQ_MACOS(keystrokes) \
+    <&macro_tap keystrokes>
+  #endif
+
+  //
+  // COMPOSE_SEQ_WINDOWS() wraps keystrokes in Windows AltCode sequence.
+  //
+  #ifndef COMPOSE_SEQ_WINDOWS
+  #define COMPOSE_SEQ_WINDOWS(keystrokes) \
+    <&macro_press &kp LALT>, \
+    <&macro_tap keystrokes>, \
+    <&macro_release &kp LALT>
+  #endif
+
+  #if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:linux] %>
+    #define UNICODE_MORPH_MODS (MOD_LCTL|MOD_LSFT)
+  #elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %>
+    #define UNICODE_MORPH_MODS MOD_LALT
+  #elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:windows] %>
+    #define UNICODE_MORPH_MODS MOD_RALT
+  #endif
+
+  #if OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:linux] %>
+    // $ grep "compose:" /usr/share/X11/xkb/rules/base.lst
+    // compose:ralt         Right Alt
+    #if COMPOSE_KEY_LINUX == RALT
+      #define COMPOSE_MORPH_MODS MOD_RALT
+    // compose:lwin         Left Win
+    #elif COMPOSE_KEY_LINUX == LGUI
+      #define COMPOSE_MORPH_MODS MOD_LGUI
+    // compose:lwin-altgr   3rd level of Left Win
+    #elif COMPOSE_KEY_LINUX == RA(LGUI)
+      #define COMPOSE_MORPH_MODS (MOD_LGUI|MOD_RALT)
+    // compose:rwin         Right Win
+    #elif COMPOSE_KEY_LINUX == RGUI
+      #define COMPOSE_MORPH_MODS MOD_RGUI
+    // compose:rwin-altgr   3rd level of Right Win
+    #elif COMPOSE_KEY_LINUX == RA(RGUI)
+      #define COMPOSE_MORPH_MODS (MOD_RGUI|MOD_RALT)
+    // compose:menu         Menu
+    // compose:menu-altgr   3rd level of Menu
+    #elif COMPOSE_KEY_LINUX == RA(K_MENU)
+      #define COMPOSE_MORPH_MODS MOD_RALT
+    // compose:lctrl        Left Ctrl
+    #elif COMPOSE_KEY_LINUX == LCTL
+      #define COMPOSE_MORPH_MODS MOD_LCTL
+    // compose:lctrl-altgr  3rd level of Left Ctrl
+    #elif COMPOSE_KEY_LINUX == RA(LCTL)
+      #define COMPOSE_MORPH_MODS (MOD_LCTL|MOD_RALT)
+    // compose:rctrl        Right Ctrl
+    #elif COMPOSE_KEY_LINUX == RCTL
+      #define COMPOSE_MORPH_MODS MOD_RCTL
+    // compose:rctrl-altgr  3rd level of Right Ctrl
+    #elif COMPOSE_KEY_LINUX == RA(RCTL)
+      #define COMPOSE_MORPH_MODS (MOD_RCTL|MOD_RALT)
+    // compose:caps         Caps Lock
+    // compose:caps-altgr   3rd level of Caps Lock
+    #elif COMPOSE_KEY_LINUX == RA(CAPS)
+      #define COMPOSE_MORPH_MODS MOD_RALT
+    // compose:102          The "&lt; &gt;" key
+    // compose:102-altgr    3rd level of the "&lt; &gt;" key
+    #elif COMPOSE_KEY_LINUX == RA(NON_US_BSLH)
+      #define COMPOSE_MORPH_MODS MOD_RALT
+    // compose:paus         Pause
+    // compose:prsc         PrtSc
+    // compose:sclk         Scroll Lock
+    #else
+      #define COMPOSE_MORPH_MODS 0
+    #endif
+  #elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:macos] %>
+    #define COMPOSE_MORPH_MODS 0
+  #elif OPERATING_SYSTEM == <%= OPERATING_SYSTEMS[:windows] %>
+    #define COMPOSE_MORPH_MODS MOD_LALT
+  #endif
+
+  <%
+    for digit in 0..9 do
+      emit_setting_ifndef.("_N#{digit}", "N#{digit}")
+    end
+
+    for digit in 'A'..'F' do
+      emit_setting_ifndef.("_N#{digit}", "#{digit}")
+    end
+
+    def format_keystrokes_for_unicode(keystrokes, os)
+      send("format_keystrokes_for_#{os}_unicode", keystrokes)
+      # allow customization of keycodes for hexadecimal digits
+      .gsub(/(?<=&kp )(?:([A-F])|N(\d))\b/, '_N\1\2')
+    rescue NameError
+      raise NotImplementedError, "#{os} is not yet supported"
+    end
+
+    def format_keystrokes_for_linux_unicode(keystrokes)
+      "UNICODE_SEQ_LINUX(#{
+        strip_leading_zeroes_from_keystrokes(keystrokes)
+      })"
+    end
+
+    def format_keystrokes_for_macos_unicode(keystrokes)
+      "UNICODE_SEQ_MACOS(#{keystrokes})"
+    end
+
+    def format_keystrokes_for_windows_unicode(keystrokes)
+      # prepend a single zero to prevent shorthand sequence
+      # expansion, such as "RA(U) A" being converted into ă
+      # https://github.com/samhocevar/wincompose/issues/323
+      "UNICODE_SEQ_WINDOWS(&kp N0 #{
+        strip_leading_zeroes_from_keystrokes(keystrokes)
+      })"
+    end
+
+    def strip_leading_zeroes_from_keystrokes(keystrokes)
+      keystrokes.sub(/^(&kp N0 ?)+/, '')
+    end
+
+    def keystrokes_from_character(character, os)
+      hexcodepoint = hexcodepoint_from_character(character, os)
+      keystrokes = keystrokes_from_hexcodepoint(hexcodepoint)
+    end
+
+    def hexcodepoint_from_character(character, os)
+      case character.codepoints
+      in [codepoint]
+        # macOS expects two UTF-16 instead UTF-32
+        # https://apple.stackexchange.com/a/183056
+        if os == :macos && codepoint >= 0x10000
+          codepoint -= 0x10000
+          high_surrogate = 0xD800 + (codepoint >> 10)
+          low_surrogate = 0xDC00 + (codepoint & 0x3FF)
+          sprintf("%04X%04X", high_surrogate, low_surrogate)
+        else
+          sprintf("%04X", codepoint)
+        end
+      end
+    end
+
+    def keystrokes_from_hexcodepoint(hexcodepoint)
+      hexcodepoint.chars.map do |hexbyte|
+        keycode = keycode_from_hexbyte(hexbyte)
+        keystroke = keystroke_from_keycode(keycode)
+      end.join(" ")
+    end
+
+    def keycode_from_hexbyte(hexbyte)
+      case hexbyte
+      when "0".."9" then "N" + hexbyte
+      else hexbyte
+      end
+    end
+
+    def keystroke_from_keycode(keycode)
+      "&kp #{keycode}"
+    end
+
+    emit_zmk_mod_morph = lambda do |id, plain, morphed, modifiers|
+  %>
+  <%= id %>: <%= id %> {
+    compatible = "zmk,behavior-mod-morph";
+    #binding-cells = <0>;
+    bindings = <&<%= plain %>>, <&<%= morphed %>>;
+    mods = <<%= modifiers %>>;
+  };
+  <%
+    end
+
+    def resolve_compose_keystrokes(composition, os)
+      keycodes =
+        case os
+        when :linux
+          composition.sub(/^COMPOSE\b/, '')
+        when :macos
+          composition
+        when :windows
+          composition.sub(/^ALT\+/, '').gsub(/\d/, 'KP_N\& ')
+        end
+        .split
+
+      keystrokes = keycodes.map{ |key| "&kp #{key}" }.join(' ')
+
+      ["COMPOSE_SEQ_#{os.to_s.upcase}(#{keystrokes})"]
+    end
+
+    emit_unicode_macro = lambda do |id, character|
+      macro_id = "#{id}_macro"
+      has_compose = "WORLD_USE_COMPOSE_FOR_#{id}"
+  %>
+  UNICODE(<%= macro_id %>, /* <%= character %> */
+  <%
+      # FIXME: global variable; pass it somehow instead
+      compositions = $compositions[character]
+
+      OPERATING_SYSTEMS.each_with_index do |(os, os_char), os_index|
+        sequence = character.chars.map do |character|
+          keystrokes = keystrokes_from_character(character, os)
+          format_keystrokes_for_unicode(keystrokes, os)
+        end
+
+        if sequence.length > 1
+          sequence.insert(1, "<&macro_wait_time UNICODE_SEQ_DELAY>")
+        end
+  %>
+    #<%= "el" if os_index > 0 %>if OPERATING_SYSTEM == <%= os_char %>
+  <%
+        composition_for_os = compositions[os.to_s] if compositions
+
+        if composition_for_os
+  %>
+      #ifdef WORLD_USE_COMPOSE
+        #define <%= has_compose %>
+        <%=
+          resolve_compose_keystrokes(composition_for_os, os).join(", ")
+        %>
+      #else
+  <%
+        end
+  %>
+      <%= "  " if composition_for_os %><%= sequence.join(", ") %>
+  <%
+        if composition_for_os
+  %>
+      #endif
+  <%
+        end
+  %>
+    <%= "#endif" if os_index + 1 == OPERATING_SYSTEMS.length %>
+  <%
+      end
+  %>
+  )
+  <%
+      mask = [
+        "(~(", # the negation suppresses any unrelated mods
+          "#ifdef #{has_compose}",
+            "  COMPOSE_MORPH_MODS",
+          "#else",
+            "  UNICODE_MORPH_MODS",
+          "#endif",
+        "))"
+      ].join("\n")
+      emit_zmk_mod_morph.(id, macro_id, macro_id, mask)
+    end
+
+    EMITTED_UNICODE_MACROS = {}
+    emit_unicode_macro_once = lambda do |id, character|
+      if emitted_id = EMITTED_UNICODE_MACROS[character]
+        emitted_id
+      else
+        emit_unicode_macro.(id, character)
+        EMITTED_UNICODE_MACROS[character] = id
+      end
+    end
+
+    emit_at_root_level = lambda do |&block|
+      # HACK: this is an SQL injection style attempt to temporarily escape
+      # to the root level of the DTSI to alias things under new shortnames
+      %>/*HACK*/};<% block.() %><%= "\n" %>/*HACK*//{<%
+    end
+  %>
+
+  //
+  // NOTE: edit the world.yaml file and run `rake` to generate this:
+  //
+  <%
+    require 'yaml'
+    world = YAML.load_file("world.yaml")
+    $compositions = world["compositions"] # FIXME: global variable
+
+    def letter_id_prefix(id_prefix, letter)
+      "#{id_prefix}_#{letter.downcase}_"
+    end
+
+    emit_unicode_codepoints = lambda do |codepoints, id_prefix|
+      codepoints.each do |name, codepoint|
+        id = "#{id_prefix}_#{name}"
+        emit_unicode_macro_once.(id, codepoint)
+      end
+    end
+
+    emit_unicode_characters = lambda do |characters, id_prefix|
+      characters.each do |letter, transforms|
+        transforms.each do |modifier, shiftings_or_character|
+          accent_id = letter_id_prefix(id_prefix, letter) + modifier
+          if shiftings_or_character.respond_to? :map
+            shift_ids = shiftings_or_character.map do |shift, character|
+              emit_unicode_macro_once.("#{accent_id}_#{shift}", character)
+            end
+            emit_zmk_mod_morph.(accent_id, *shift_ids, "MOD_LSFT")
+          else
+            emit_unicode_macro_once.(accent_id, shiftings_or_character)
+          end
+        end
+      end
+    end
+  %>
+
+  //
+  // codepoints
+  //
+  <%
+    emit_unicode_codepoints.(world["codepoints"], :world)
+  %>
+
+  //
+  // characters
+  //
+  <%
+    emit_unicode_characters.(world["characters"], :world)
+  %>
+
+  //
+  // transforms
+  //
+  <%
+    world["transforms"].each do |letter, transforms|
+      id_prefix = letter_id_prefix(:world, letter)
+      remaining_precedence = world["precedence"] & transforms.keys
+      available_precedence = ["base"] + remaining_precedence
+
+      available_precedence.each_cons(2) do |modifier, next_modifier|
+        id        = id_prefix + modifier
+        accent_id = id_prefix + transforms[modifier]
+        next_id   = id_prefix + if remaining_precedence.length > 1
+                                  next_modifier
+                                else
+                                  transforms[next_modifier]
+                                end
+
+        next_modifiers = "(#{
+          remaining_precedence.reject do |modifier|
+            modifier =~ /_/ and next_modifier !~ /_/
+          end
+          .map{ |m| "MOD_#{ m.split("_").first }" }
+          .join("|")
+        })"
+        emit_zmk_mod_morph.(id, accent_id, next_id, next_modifiers)
+        remaining_precedence.shift
+      end
+    end
+  %>
+
+  //////////////////////////////////////////////////////////////////////////
+  //
+  // Emoji layer - modern age pictograms
+  //
+  //////////////////////////////////////////////////////////////////////////
+
+  //
+  // EMOJI_GENDER_SIGN_PRESET defines an Emoji gender sign for use as a
+  // convenient inward-rolling shortcut on the home row of the layer.
+  //
+  #ifndef EMOJI_GENDER_SIGN_PRESET
+  #define EMOJI_GENDER_SIGN_PRESET 'N' // neutral
+  //#define EMOJI_GENDER_SIGN_PRESET 'M' // male
+  //#define EMOJI_GENDER_SIGN_PRESET 'F' // female
+  #endif
+
+  //
+  // EMOJI_SKIN_TONE_PRESET defines an Emoji skin tone for use as a
+  // convenient inward-rolling shortcut on the home row of the layer.
+  //
+  #ifndef EMOJI_SKIN_TONE_PRESET
+  #define EMOJI_SKIN_TONE_PRESET 'N' // neutral
+  //#define EMOJI_SKIN_TONE_PRESET 'L' // light_skin_tone
+  //#define EMOJI_SKIN_TONE_PRESET 'l' // medium_light_skin_tone
+  //#define EMOJI_SKIN_TONE_PRESET 'M' // medium_skin_tone
+  //#define EMOJI_SKIN_TONE_PRESET 'd' // medium_dark_skin_tone
+  //#define EMOJI_SKIN_TONE_PRESET 'D' // dark_skin_tone
+  #endif
+
+  //
+  // EMOJI_HAIR_STYLE_PRESET defines an Emoji hair style for use as a
+  // convenient inward-rolling shortcut on the home row of the layer.
+  //
+  #ifndef EMOJI_HAIR_STYLE_PRESET
+  #define EMOJI_HAIR_STYLE_PRESET 'N' // neutral
+  //#define EMOJI_HAIR_STYLE_PRESET 'B' // bald
+  //#define EMOJI_HAIR_STYLE_PRESET 'R' // red_hair
+  //#define EMOJI_HAIR_STYLE_PRESET 'C' // curly_hair
+  //#define EMOJI_HAIR_STYLE_PRESET 'W' // white_hair
+  #endif
+
+  //
+  // NOTE: edit the emoji.yaml file and run `rake` to generate this:
+  //
+  <%
+    require 'yaml'
+    emoji = YAML.load_file("emoji.yaml")
+  %>
+
+  //
+  // codepoints
+  //
+  <%
+    emit_unicode_codepoints.(emoji["codepoints"], :emoji)
+  %>
+
+  //
+  // characters
+  //
+  <%
+    emit_unicode_characters.(emoji["characters"], :emoji)
+  %>
+};
+
+<%
+  emit_at_root_level.() do
+%>
+#if EMOJI_GENDER_SIGN_PRESET == 'N'
+  emoji_gender_sign_preset: &none {};
+#elif EMOJI_GENDER_SIGN_PRESET == 'M'
+  emoji_gender_sign_preset: &emoji_male_sign {};
+#elif EMOJI_GENDER_SIGN_PRESET == 'F'
+  emoji_gender_sign_preset: &emoji_female_sign {};
+#endif
+
+#if EMOJI_SKIN_TONE_PRESET == 'N'
+  emoji_skin_tone_preset: &none {};
+#elif EMOJI_SKIN_TONE_PRESET == 'L'
+  emoji_skin_tone_preset: &emoji_light_skin_tone {};
+#elif EMOJI_SKIN_TONE_PRESET == 'l'
+  emoji_skin_tone_preset: &emoji_medium_light_skin_tone {};
+#elif EMOJI_SKIN_TONE_PRESET == 'M'
+  emoji_skin_tone_preset: &emoji_medium_skin_tone {};
+#elif EMOJI_SKIN_TONE_PRESET == 'd'
+  emoji_skin_tone_preset: &emoji_medium_dark_skin_tone {};
+#elif EMOJI_SKIN_TONE_PRESET == 'D'
+  emoji_skin_tone_preset: &emoji_dark_skin_tone {};
+#endif
+
+#if EMOJI_HAIR_STYLE_PRESET == 'N'
+  emoji_hair_style_preset: &none {};
+#elif EMOJI_HAIR_STYLE_PRESET == 'B'
+  emoji_hair_style_preset: &emoji_bald {};
+#elif EMOJI_HAIR_STYLE_PRESET == 'R'
+  emoji_hair_style_preset: &emoji_red_hair {};
+#elif EMOJI_HAIR_STYLE_PRESET == 'C'
+  emoji_hair_style_preset: &emoji_curly_hair {};
+#elif EMOJI_HAIR_STYLE_PRESET == 'W'
+  emoji_hair_style_preset: &emoji_white_hair {};
+#endif
+<%
+  end
+%>
