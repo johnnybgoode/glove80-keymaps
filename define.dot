@@ -3,19 +3,11 @@ digraph settings {
 
   subgraph defaults {
 
-    TAPPING_RESOLUTION -> NUMBER_150
-
     OPERATING_SYSTEM -> "'M'"
 
     COMBO_FIRING_DECAY -> NUMBER_50
 
     SHIFT_FIRING_DECAY -> NUMBER_50
-
-    TAPPING_RESOLUTION -> NUMBER_150
-
-    RINGY_FINGER_MOD -> LALT
-
-    INDEX_FINGER_MOD -> LSFT
 
     LEFT_PINKY_MOD -> PINKY_FINGER_MOD
 
@@ -35,23 +27,15 @@ digraph settings {
 
     HOMEY_HOLDING_TYPE -> "\"tap-preferred\""
 
-    HOMEY_HOLDING_TIME -> "+90"
+    HOMEY_HOLDING_TIME -> "+65"
 
-    INDEX_HOLDING_TIME -> "+40"
+    HOMEY_STREAK_DECAY -> "-25"
 
-    MIDDY_HOLDING_TIME -> "+60"
-
-    RINGY_HOLDING_TIME -> "+80"
-
-    PINKY_HOLDING_TIME -> "+120"
-
-    HOMEY_STREAK_DECAY -> TAPPING_RESOLUTION
-
-    HOMEY_REPEAT_DECAY -> "+150"
+    HOMEY_REPEAT_DECAY -> "+125"
 
     CHORD_HOLDING_TYPE -> HOMEY_HOLDING_TYPE
 
-    CHORD_HOLDING_TIME -> TAPPING_RESOLUTION
+    CHORD_HOLDING_TIME -> "-25"
 
     CHORD_STREAK_DECAY -> HOMEY_STREAK_DECAY
 
@@ -59,21 +43,21 @@ digraph settings {
 
     INDEX_HOLDING_TYPE -> "\"tap-preferred\""
 
-    INDEX_STREAK_DECAY -> TAPPING_RESOLUTION
+    INDEX_STREAK_DECAY -> "-25"
 
-    INDEX_REPEAT_DECAY -> "+150"
+    INDEX_REPEAT_DECAY -> "+125"
 
     THUMB_HOLDING_TYPE -> "\"balanced\""
 
-    THUMB_HOLDING_TIME -> "+50"
+    THUMB_HOLDING_TIME -> "+25"
 
-    THUMB_REPEAT_DECAY -> "+150"
+    THUMB_REPEAT_DECAY -> "+125"
 
     SPACE_HOLDING_TYPE -> THUMB_HOLDING_TYPE
 
     SPACE_HOLDING_TIME -> THUMB_HOLDING_TIME
 
-    SPACE_REPEAT_DECAY -> TAPPING_RESOLUTION
+    SPACE_REPEAT_DECAY -> "-25"
 
     PINKY_HOLDING_TYPE -> HOMEY_HOLDING_TYPE
 
@@ -461,40 +445,18 @@ digraph settings {
 
     STICKY_1SHOT_DECAY -> NUMBER_500
 
-    STICKY_HOLDING_TIME -> "+50"
+    STICKY_HOLDING_TIME -> "+25"
 
     SELECT_WORD_DELAY -> NUMBER_1
 
-    MOUSE_MOTION_DELAY -> NUMBER_0
 
-    MOUSE_MOTION_ACCELERATION_EXPONENT -> NUMBER_1
+  "+65" -> TAPPING_RESOLUTION [color=red]
 
-    MOUSE_MOTION_TIME_TO_MAXIMUM_SPEED -> NUMBER_300
+  "-25" -> TAPPING_RESOLUTION [color=red]
 
-    MOUSE_MOTION_MAXIMUM_SPEED -> NUMBER_600
+  "+125" -> TAPPING_RESOLUTION [color=red]
 
-    MOUSE_SCROLL_DELAY -> NUMBER_0
-
-    MOUSE_SCROLL_ACCELERATION_EXPONENT -> NUMBER_0
-
-    MOUSE_SCROLL_TIME_TO_MAXIMUM_SPEED -> NUMBER_300
-
-    MOUSE_SCROLL_MAXIMUM_SPEED -> NUMBER_10
-
-
-  "+90" -> TAPPING_RESOLUTION [color=red]
-
-  "+40" -> TAPPING_RESOLUTION [color=red]
-
-  "+60" -> TAPPING_RESOLUTION [color=red]
-
-  "+80" -> TAPPING_RESOLUTION [color=red]
-
-  "+120" -> TAPPING_RESOLUTION [color=red]
-
-  "+150" -> TAPPING_RESOLUTION [color=red]
-
-  "+50" -> TAPPING_RESOLUTION [color=red]
+  "+25" -> TAPPING_RESOLUTION [color=red]
 
   }
 
@@ -506,17 +468,17 @@ digraph settings {
     
       "\"tap-preferred\"" [label="\"tap-preferred\"", style=filled, fillcolor=cyan, shape=signature]
     
-      "+90" [label="+90", style=filled, fillcolor=cyan, shape=signature]
+      "+65" [label="+65", style=filled, fillcolor=cyan, shape=signature]
     
-      "+150" [label="+150", style=filled, fillcolor=cyan, shape=signature]
+      "-25" [label="-25", style=filled, fillcolor=cyan, shape=signature]
+    
+      "+125" [label="+125", style=filled, fillcolor=cyan, shape=signature]
     
       "\"balanced\"" [label="\"balanced\"", style=filled, fillcolor=cyan, shape=signature]
     
-      "+50" [label="+50", style=filled, fillcolor=cyan, shape=signature]
+      "+25" [label="+25", style=filled, fillcolor=cyan, shape=signature]
     
 
-    
-      NUMBER_150 [label="150", style=filled, fillcolor=yellow, shape=signature]
     
       NUMBER_50 [label="50", style=filled, fillcolor=yellow, shape=signature]
     
@@ -524,29 +486,15 @@ digraph settings {
     
       NUMBER_1 [label="1", style=filled, fillcolor=yellow, shape=signature]
     
-      NUMBER_0 [label="0", style=filled, fillcolor=yellow, shape=signature]
-    
-      NUMBER_300 [label="300", style=filled, fillcolor=yellow, shape=signature]
-    
-      NUMBER_600 [label="600", style=filled, fillcolor=yellow, shape=signature]
-    
-      NUMBER_10 [label="10", style=filled, fillcolor=yellow, shape=signature]
-    
 
     
-      "+90" [label="+90", style=filled, fillcolor=salmon, shape=lpromoter]
+      "+65" [label="+65", style=filled, fillcolor=salmon, shape=lpromoter]
     
-      "+40" [label="+40", style=filled, fillcolor=salmon, shape=lpromoter]
+      "-25" [label="-25", style=filled, fillcolor=salmon, shape=lpromoter]
     
-      "+60" [label="+60", style=filled, fillcolor=salmon, shape=lpromoter]
+      "+125" [label="+125", style=filled, fillcolor=salmon, shape=lpromoter]
     
-      "+80" [label="+80", style=filled, fillcolor=salmon, shape=lpromoter]
-    
-      "+120" [label="+120", style=filled, fillcolor=salmon, shape=lpromoter]
-    
-      "+150" [label="+150", style=filled, fillcolor=salmon, shape=lpromoter]
-    
-      "+50" [label="+50", style=filled, fillcolor=salmon, shape=lpromoter]
+      "+25" [label="+25", style=filled, fillcolor=salmon, shape=lpromoter]
     
   }
 }
